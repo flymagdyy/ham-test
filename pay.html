@@ -41,7 +41,7 @@
         <button class="pay-copy" id="payCopy" type="button">نسخ الرقم</button>
       </div>
 
-      <p class="pay-price" id="payPrice" hidden>المبلغ: <b></b></p>
+      <p class="pay-price" id="payPrice" hidden>المبلغ: <b id="payPriceVal">100</b> جنيه — اشتراك <span id="payPriceDays">30</span> يوم</p>
 
       <ol class="pay-steps">
         <li class="pay-step">
@@ -126,11 +126,28 @@
         wa.hidden = true;
       }
 
-      /* السعر: لو محدد في config.js */
-      if (C.PLAN_PRICE) {
+      /* السعر: الافتراضي من config.js، وبعدين يتحدّث من إعدادات الموقع لو متاحة */
+      function showPrice(value, days) {
         var priceBox = document.getElementById('payPrice');
-        priceBox.querySelector('b').textContent = C.PLAN_PRICE;
+        var val = String(value == null ? '' : value).trim();
+        if (!val) { priceBox.hidden = true; return; }
+        document.getElementById('payPriceVal').textContent = val;
+        document.getElementById('payPriceDays').textContent = String(days || C.PLAN_DAYS || 30);
         priceBox.hidden = false;
+      }
+
+      showPrice(C.PLAN_PRICE, C.PLAN_DAYS);
+
+      if (C.REMOTE_CONFIG && window.fetch) {
+        fetch(C.REMOTE_CONFIG, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return;
+            if (d.price != null && String(d.price).trim() !== '') {
+              showPrice(d.price, d.days || C.PLAN_DAYS);
+            }
+          })
+          .catch(function () {});
       }
 
       /* كود الجهاز + حالة الاشتراك */
