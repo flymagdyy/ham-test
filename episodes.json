@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
+  "version": 2,
   "stories": [
     {
       "id": "ibnmasud",
@@ -10,6 +11,17 @@
       "coverTall": "https://flymagdyy.github.io/ham/media/ibnmasud/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/ibnmasud/narration.mp3",
       "story": "https://flymagdyy.github.io/ham/data/stories/ibnmasud.json"
+    },
+    {
+      "id": "khadija",
+      "title": "خديجة بنت خويلد",
+      "subtitle": "رضي الله عنها",
+      "duration": 782.24,
+      "rev": 2,
+      "cover": "https://flymagdyy.github.io/ham/media/khadija/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham/media/khadija/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham/media/khadija/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham/data/stories/khadija.json"
     }
   ]
 }
