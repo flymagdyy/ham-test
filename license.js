@@ -12,6 +12,7 @@
   var VERSION = 1;
 
   var SK_LICENSE = 'ham_test_license_v1';
+  var SK_CANCELLED = 'ham_test_cancelled_v1';
   var SK_DEVICE = 'ham_test_device_id';
   var SK_SEEN = 'ham_test_last_seen';
 
@@ -63,6 +64,35 @@
     return HC.b32encode(deviceHash());
   }
 
+  /* المفاتيح اللي اتلغت على الجهاز ده */
+  function cancelledList() {
+    try {
+      var raw = read(SK_CANCELLED);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function isCancelled(key) {
+    var k = formatKey(key);
+    return cancelledList().indexOf(k) >= 0;
+  }
+
+  function cancel() {
+    var rec = null;
+    try { rec = JSON.parse(read(SK_LICENSE) || 'null'); } catch (e) { rec = null; }
+    if (rec && rec.key) {
+      var list = cancelledList();
+      if (list.indexOf(rec.key) < 0) {
+        list.push(rec.key);
+        write(SK_CANCELLED, JSON.stringify(list));
+      }
+    }
+    write(SK_LICENSE, null);
+    write(SK_SEEN, null);
+    return { ok: true, cancelledKey: rec ? rec.key : null };
+  }
+
   function clean(input) {
     return String(input || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   }
@@ -95,6 +125,7 @@
   }
 
   function activate(input) {
+    if (isCancelled(input)) return { ok: false, reason: 'cancelled' };
     var p = parse(input);
     if (!p.ok) return { ok: false, reason: p.reason };
     if (Date.now() >= p.expiresAt) return { ok: false, reason: 'expired', expiresAt: p.expiresAt };
@@ -156,6 +187,8 @@
     clear: clear,
     deviceCode: deviceCode,
     deviceId: deviceId,
+    cancel: cancel,
+    isCancelled: isCancelled,
     formatKey: formatKey,
     epochMs: epochMs
   };
