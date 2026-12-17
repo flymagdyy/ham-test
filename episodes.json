@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 2,
+  "version": 3,
   "stories": [
     {
       "id": "ibnmasud",
@@ -22,6 +22,16 @@
       "coverTall": "https://flymagdyy.github.io/ham/media/khadija/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/khadija/narration.mp3",
       "story": "https://flymagdyy.github.io/ham/data/stories/khadija.json"
+    },
+    {
+      "id": "anas",
+      "title": "أنس بن مالك",
+      "subtitle": "رضي الله عنه",
+      "duration": 724.96,
+      "cover": "https://flymagdyy.github.io/ham/media/anas/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham/media/anas/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham/media/anas/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham/data/stories/anas.json"
     }
   ]
 }
