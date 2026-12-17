@@ -1,0 +1,248 @@
+{
+  "app": {
+    "name": "حم",
+    "tagline": "حكايات الصحابة",
+    "intro": "حكايات مسموعة عن أصحاب النبي ﷺ، كل حكاية على حِدة تُسمع من أولها إلى آخرها."
+  },
+  "stories": [
+    {
+      "id": "abubakr",
+      "title": "أبو بكر الصديق",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/abubakr/cover.jpg",
+      "duration": 117.39,
+      "status": "ready",
+      "stationCount": 17
+    },
+    {
+      "id": "omar",
+      "title": "عمر بن الخطاب",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/omar/cover.jpg",
+      "duration": 116.58,
+      "stationCount": 11,
+      "status": "ready",
+      "coverTall": "media/omar/cover-tall.jpg"
+    },
+    {
+      "id": "uthman",
+      "title": "عثمان بن عفان",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/uthman/cover.jpg",
+      "duration": 109.47,
+      "stationCount": 12,
+      "status": "ready",
+      "coverTall": "media/uthman/cover-tall.jpg"
+    },
+    {
+      "id": "ali",
+      "title": "علي بن أبي طالب",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/ali/cover.jpg",
+      "duration": 125.46,
+      "stationCount": 13,
+      "status": "ready",
+      "coverTall": "media/ali/cover-tall.jpg"
+    },
+    {
+      "id": "khalid",
+      "title": "خالد بن الوليد",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/khalid/cover.jpg",
+      "duration": 101.95,
+      "stationCount": 11,
+      "status": "ready",
+      "coverTall": "media/khalid/cover-tall.jpg"
+    },
+    {
+      "id": "bilal",
+      "title": "بلال بن رباح",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/bilal/cover.jpg",
+      "duration": 115.24,
+      "stationCount": 14,
+      "status": "ready",
+      "coverTall": "media/bilal/cover-tall.jpg"
+    },
+    {
+      "id": "saad",
+      "title": "سعد بن أبي وقاص",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/saad/cover.jpg",
+      "duration": 107.72,
+      "stationCount": 12,
+      "status": "ready",
+      "coverTall": "media/saad/cover-tall.jpg"
+    },
+    {
+      "id": "abuubayda",
+      "title": "أبو عبيدة بن الجراح",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/abuubayda/cover.jpg",
+      "duration": 98.45,
+      "stationCount": 11,
+      "status": "ready",
+      "coverTall": "media/abuubayda/cover-tall.jpg"
+    },
+    {
+      "id": "zubayr",
+      "title": "الزبير بن العوّام",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/zubayr/cover.jpg",
+      "duration": 89.46,
+      "stationCount": 10,
+      "status": "ready",
+      "coverTall": "media/zubayr/cover-tall.jpg"
+    },
+    {
+      "id": "talha",
+      "title": "طلحة بن عبيد الله",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/talha/cover.jpg",
+      "duration": 298.67,
+      "status": "ready",
+      "stationCount": 25,
+      "coverTall": "media/talha/cover-tall.jpg"
+    },
+    {
+      "id": "abdulrahman",
+      "title": "عبد الرحمن بن عوف",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/abdulrahman/cover.jpg",
+      "duration": 217.44,
+      "status": "ready",
+      "stationCount": 17,
+      "coverTall": "media/abdulrahman/cover-tall.jpg"
+    },
+    {
+      "id": "muadh",
+      "title": "معاذ بن جبل",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/muadh/cover.jpg",
+      "duration": 272.73,
+      "status": "ready",
+      "stationCount": 20,
+      "coverTall": "media/muadh/cover-tall.jpg"
+    },
+    {
+      "id": "musab",
+      "title": "مصعب بن عمير",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/musab/cover.jpg",
+      "duration": 211.38,
+      "status": "ready",
+      "stationCount": 18,
+      "coverTall": "media/musab/cover-tall.jpg"
+    },
+    {
+      "id": "salman",
+      "title": "سلمان الفارسي",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/salman/cover.jpg",
+      "duration": 489.6,
+      "status": "ready",
+      "stationCount": 32,
+      "coverTall": "media/salman/cover-tall.jpg"
+    },
+    {
+      "id": "abudharr",
+      "title": "أبو ذر الغفاري",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/abudharr/cover.jpg",
+      "duration": 523.87,
+      "status": "ready",
+      "stationCount": 29,
+      "coverTall": "media/abudharr/cover-tall.jpg"
+    },
+    {
+      "id": "ammar",
+      "title": "عمار بن ياسر",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/ammar/cover.jpg",
+      "duration": 739.06,
+      "status": "ready",
+      "stationCount": 43,
+      "coverTall": "media/ammar/cover-tall.jpg"
+    },
+    {
+      "id": "hudhayfa",
+      "title": "حذيفة بن اليمان",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/hudhayfa/cover.jpg",
+      "duration": 749.43,
+      "status": "ready",
+      "stationCount": 33,
+      "coverTall": "media/hudhayfa/cover-tall.jpg"
+    },
+    {
+      "id": "zayd",
+      "title": "زيد بن حارثة",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/zayd/cover.jpg",
+      "duration": 768.91,
+      "status": "ready",
+      "stationCount": 46,
+      "coverTall": "media/zayd/cover-tall.jpg"
+    },
+    {
+      "id": "hamza",
+      "title": "حمزة بن عبد المطلب",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/hamza/cover.jpg",
+      "duration": 724.96,
+      "status": "ready",
+      "stationCount": 52,
+      "coverTall": "media/hamza/cover-tall.jpg"
+    },
+    {
+      "id": "jafar",
+      "title": "جعفر بن أبي طالب",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/jafar/cover.jpg",
+      "duration": 774.37,
+      "status": "ready",
+      "stationCount": 59,
+      "coverTall": "media/jafar/cover-tall.jpg"
+    },
+    {
+      "id": "kab",
+      "title": "كعب بن مالك",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/kab/cover.jpg",
+      "duration": 803.51,
+      "status": "ready",
+      "stationCount": 75,
+      "coverTall": "media/kab/cover-tall.jpg"
+    },
+    {
+      "id": "ikrima",
+      "title": "عكرمة بن أبي جهل",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/ikrima/cover.jpg",
+      "duration": 719.27,
+      "status": "ready",
+      "stationCount": 62,
+      "coverTall": "media/ikrima/cover-tall.jpg"
+    },
+    {
+      "id": "saadmuadh",
+      "title": "سعد بن معاذ",
+      "subtitle": "رضي الله عنه",
+      "cover": "media/saadmuadh/cover.jpg",
+      "duration": 776.13,
+      "status": "ready",
+      "stationCount": 73,
+      "coverTall": "media/saadmuadh/cover-tall.jpg"
+    },
+    {
+      "id": "khadija",
+      "title": "خديجة بنت خويلد",
+      "subtitle": "رضي الله عنها",
+      "cover": "media/khadija/cover.jpg",
+      "duration": 783.63,
+      "status": "ready",
+      "stationCount": 65,
+      "coverTall": "media/khadija/cover-tall.jpg"
+    }
+  ]
+}

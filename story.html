@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lock="locked">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152232">
+  <title>حم — الحكاية</title>
+  <meta name="description" content="حكاية مسموعة عن صحابي من أصحاب النبي ﷺ، تُسمع وحدها من أولها إلى آخرها.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lock.css">
+  <script src="config.js"></script>
+  <script src="crypto.js"></script>
+  <script src="license.js"></script>
+  <script src="lock.js"></script>
+</head>
+<body class="page-story">
+  <div id="appShell">
+    <header class="story-head">
+      <div class="wrap story-head-in">
+        <a class="back" href="./" aria-label="رجوع إلى كل الحكايات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="story-head-title" id="headTitle">حم</span>
+        <button class="share" id="shareBtn" type="button" aria-label="مشاركة الحكاية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M12 3l-4 4M12 3l4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="story">
+      <section class="wrap story-head-block" id="storyHero"></section>
+
+      <section class="wrap player-wrap">
+        <div class="player" id="player"></div>
+      </section>
+
+      <section class="wrap stations-wrap" id="stationsWrap" aria-labelledby="stations-title">
+        <h2 class="section-title" id="stations-title">محطات الحكاية</h2>
+        <ol class="stations" id="stations"></ol>
+      </section>
+    </main>
+
+    <footer class="site-foot wrap">
+      <p class="foot-line">حم — حكايات الصحابة</p>
+      <p class="foot-small"><a href="./">كل الحكايات</a></p>
+    </footer>
+  </div>
+
+  <div id="lockRoot"></div>
+
+  <script src="player.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>

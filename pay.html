@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152232">
+  <title>حم — الاشتراك</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lock.css">
+  <script src="config.js"></script>
+  <script src="crypto.js"></script>
+  <script src="license.js"></script>
+</head>
+<body class="pay-page">
+  <header class="masthead">
+    <div class="wrap masthead-in">
+      <a class="brand" href="./" aria-label="حم — الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="brand-moon"><path d="M15.6 3.4a8.6 8.6 0 1 0 5 12.9 7 7 0 1 1-5-12.9z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">حم</span>
+          <span class="brand-tag">حكايات الصحابة</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap pay-hero">
+    <div class="pay-card">
+      <h1 class="pay-title">اشتراك 30 يوم</h1>
+      <p class="pay-sub">كل الحكايات الـ24 مفتوحة على الجهاز ده لمدة 30 يوم من لحظة التفعيل. المفتاح بيشتغل على جهاز واحد بس.</p>
+
+      <div class="pay-wallet">
+        <p class="pay-wallet-label">حوّل على فودافون كاش</p>
+        <p class="pay-num" id="payNumber">—</p>
+        <p class="pay-wallet-hint">اضغط على الرقم لنسخه</p>
+        <button class="pay-copy" id="payCopy" type="button">نسخ الرقم</button>
+      </div>
+
+      <p class="pay-price" id="payPrice" hidden>المبلغ: <b></b></p>
+
+      <ol class="pay-steps">
+        <li class="pay-step">
+          <span class="pay-step-num">1</span>
+          <p class="pay-step-text">حوّل المبلغ على رقم فودافون كاش اللي فوق.</p>
+        </li>
+        <li class="pay-step">
+          <span class="pay-step-num">2</span>
+          <p class="pay-step-text">ابعت <b>رقم عملية التحويل</b> (المرجع اللي بيوصلك في رسالة فودافون كاش) على واتساب على نفس الرقم <a id="payWa" href="#" target="_blank" rel="noopener">اضغط هنا</a>.</p>
+        </li>
+        <li class="pay-step">
+          <span class="pay-step-num">3</span>
+          <p class="pay-step-text">ابعت معاه <b>كود الجهاز</b> ده عشان المفتاح يتربط بجهازك:</p>
+          <div class="pay-devbox"><span>كود الجهاز</span><code id="payDev">—</code></div>
+        </li>
+        <li class="pay-step">
+          <span class="pay-step-num">4</span>
+          <p class="pay-step-text">هيوصلك <b>مفتاح التفعيل</b>. ارجع للتطبيق، اكتبه في شاشة القفل، وهتفتح الحكايات.</p>
+        </li>
+      </ol>
+
+      <div class="pay-status" id="payStatus" hidden></div>
+
+      <p class="pay-note">المفتاح بيتحسب من لحظة التفعيل، مش من لحظة الدفع. لو غيّرت الجهاز أو مسحت بيانات المتصفح، كود الجهاز بيتغيّر وهتحتاج مفتاح جديد.</p>
+
+      <a class="pay-back" href="./">رجوع للتطبيق</a>
+    </div>
+  </main>
+
+  <footer class="site-foot wrap">
+    <p class="foot-line">حم — حكايات الصحابة</p>
+    <p class="foot-small">نسخة اختبار</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      var C = window.HAM_CONFIG || {};
+
+      function digitsOnly(v) { return String(v || '').replace(/[^0-9+]/g, ''); }
+
+      /* 01008210872 -> 0100 821 0872 */
+      function formatNumber(v) {
+        var d = digitsOnly(v).replace(/^\+20/, '0');
+        if (d.length === 11) return d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7);
+        return d.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+      }
+
+      var number = digitsOnly(C.VODAFONE_CASH_NUMBER);
+      var numEl = document.getElementById('payNumber');
+      numEl.textContent = formatNumber(number);
+
+      var copyBtn = document.getElementById('payCopy');
+      function copyNumber() {
+        var go = function () {
+          copyBtn.textContent = 'اتنسخ ✓';
+          setTimeout(function () { copyBtn.textContent = 'نسخ الرقم'; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(number).then(go, fallback);
+        } else { fallback(); }
+        function fallback() {
+          var t = document.createElement('textarea');
+          t.value = number;
+          t.style.position = 'fixed';
+          t.style.opacity = '0';
+          document.body.appendChild(t);
+          t.select();
+          try { document.execCommand('copy'); go(); } catch (e) {}
+          document.body.removeChild(t);
+        }
+      }
+      numEl.addEventListener('click', copyNumber);
+      copyBtn.addEventListener('click', copyNumber);
+
+      /* لينك واتساب لرقم المرجع، لو الرقم مصري */
+      var ref = digitsOnly(C.PAYMENT_REFERENCE_NUMBER);
+      var wa = document.getElementById('payWa');
+      if (/^01\d{9}$/.test(ref)) {
+        wa.href = 'https://wa.me/20' + ref.slice(1) + '?text=' +
+          encodeURIComponent('تحويل اشتراك حم — رقم العملية: ');
+      } else {
+        wa.hidden = true;
+      }
+
+      /* السعر: لو محدد في config.js */
+      if (C.PLAN_PRICE) {
+        var priceBox = document.getElementById('payPrice');
+        priceBox.querySelector('b').textContent = C.PLAN_PRICE;
+        priceBox.hidden = false;
+      }
+
+      /* كود الجهاز + حالة الاشتراك */
+      document.getElementById('payDev').textContent = window.HamLicense.deviceCode();
+
+      var s = window.HamLicense.current();
+      var status = document.getElementById('payStatus');
+      if (s.ok) {
+        var left = s.daysLeft;
+        status.innerHTML = '';
+        status.appendChild(document.createTextNode('اشتراكك شغّال. متبقي '));
+        var b = document.createElement('b');
+        b.textContent = String(left);
+        status.appendChild(b);
+        status.appendChild(document.createTextNode(' يوم. للتفعيل على جهاز تاني أو التجديد، اتبع الخطوات فوق بمفتاح جديد.'));
+        status.hidden = false;
+      } else if (s.reason === 'expired') {
+        status.textContent = 'اشتراكك انتهى. حوّل وجدّد، وهتلاقي كود الجهاز تحت جاهز للبعت.';
+        status.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

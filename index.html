@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lock="locked">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152232">
+  <title>حم — حكايات الصحابة</title>
+  <meta name="description" content="حكايات مسموعة عن أصحاب النبي ﷺ، كل حكاية على حِدة تُسمع من أولها إلى آخرها.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lock.css">
+  <script src="config.js"></script>
+  <script src="crypto.js"></script>
+  <script src="license.js"></script>
+  <script src="lock.js"></script>
+</head>
+<body>
+  <div id="appShell">
+    <header class="masthead">
+      <div class="wrap masthead-in">
+        <a class="brand" href="./" aria-label="حم — الصفحة الرئيسية">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="brand-moon"><path d="M15.6 3.4a8.6 8.6 0 1 0 5 12.9 7 7 0 1 1-5-12.9z" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">حم</span>
+            <span class="brand-tag">حكايات الصحابة</span>
+          </span>
+        </a>
+        <p class="brand-note">حكايات مسموعة عن أصحاب النبي ﷺ.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="featured wrap" id="featured" aria-label="حكاية مختارة"></section>
+
+      <section class="shelf wrap" aria-labelledby="shelf-title">
+        <h2 class="shelf-title" id="shelf-title">كل الحكايات</h2>
+        <div class="cards" id="cards"></div>
+      </section>
+    </main>
+
+    <footer class="site-foot wrap">
+      <p class="foot-line">حم — حكايات الصحابة</p>
+      <p class="foot-small">نسخة اختبار — 24 حكاية، المفتاح بيفتح 30 يوم.</p>
+    </footer>
+  </div>
+
+  <div id="lockRoot"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
