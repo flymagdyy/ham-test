@@ -7,7 +7,7 @@
   var MEDIA_BASE = (window.HAM_CONFIG && window.HAM_CONFIG.MEDIA_BASE) || '';
   function media(path) {
     if (!path) return path;
-    return /^https?:/i.test(path) ? path : MEDIA_BASE + path;
+    return /^(https?:|blob:|data:)/i.test(path) ? path : MEDIA_BASE + path;
   }
 
   var featured = document.getElementById('featured');
@@ -163,8 +163,26 @@
       if (!list.length) { fail(); return; }
       renderHero(list[0]);
       list.forEach(function (story) { cards.appendChild(renderCard(story)); });
-      cards.appendChild(renderSoonCard());
+      var soon = renderSoonCard();
+      cards.appendChild(soon);
       readDurations(list);
+
+      // الحلقات اللي نزلت بعد التثبيت: بتتقرا من تخزين الأبلكيشن وتتحط قبل كارت «حكايات أخرى في الطريق»
+      if (window.HamEpisodes && window.HamEpisodes.manifestUrl) {
+        var known = {};
+        list.forEach(function (s) { known[s.id] = true; });
+        window.HamEpisodes.sync().then(function () {
+          return window.HamEpisodes.list();
+        }).then(function (remote) {
+          var added = [];
+          (remote || []).forEach(function (story) {
+            if (known[story.id]) return;
+            cards.insertBefore(renderCard(story), soon);
+            added.push(story);
+          });
+          if (added.length) readDurations(added);
+        }).catch(function () {});
+      }
       document.title = data.app && data.app.name
         ? data.app.name + ' — ' + data.app.tagline
         : document.title;
