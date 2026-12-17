@@ -102,25 +102,31 @@
 
   // حكاية من الموقع، أو حلقة نزلت بعد التثبيت ومحفوظة في الأبلكيشن
   function loadStory() {
-    return fetch('story-' + id + '.json', { cache: 'no-store' })
+    // لو فيه نسخة منزّلة من الحكاية دي، هي اللي تتقدّم على المدمجة
+    var fromEpisodes = (window.HamEpisodes && window.HamEpisodes.manifestUrl)
+      ? window.HamEpisodes.story(id).catch(function () { return null; })
+      : Promise.resolve(null);
+    return fromEpisodes.then(function (ep) {
+      if (ep) {
+        return {
+          title: ep.title,
+          subtitle: ep.subtitle,
+          narrator: ep.narrator,
+          stations: ep.stations || [],
+          cover: ep.cover,
+          media: { audio: { src: ep.audio, duration: ep.duration } }
+        };
+      }
+      return null;
+    }).then(function (ep) {
+      if (ep) return ep;
+      return fetch('story-' + id + '.json', { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('story ' + id + ' ' + res.status);
         return res.json();
       })
-      .catch(function () {
-        if (!window.HamEpisodes || !window.HamEpisodes.manifestUrl) throw new Error('not found');
-        return window.HamEpisodes.story(id).then(function (ep) {
-          if (!ep) throw new Error('not found');
-          return {
-            title: ep.title,
-            subtitle: ep.subtitle,
-            narrator: ep.narrator,
-            stations: ep.stations || [],
-            cover: ep.cover,
-            media: { audio: { src: ep.audio, duration: ep.duration } }
-          };
-        });
-      });
+      .catch(function () { throw new Error('not found'); });
+    });
   }
 
   loadStory()
