@@ -176,7 +176,17 @@
         }).then(function (remote) {
           var added = [];
           (remote || []).forEach(function (story) {
-            if (known[story.id]) return;
+            if (known[story.id]) {
+              // نسخة منزّلة لنفس الحكاية بتحل محل المدمجة (صوت أو غلاف اتغيّر)
+              var old = cards.querySelector('a.card[href="story.html?id=' + story.id + '"]');
+              if (old) cards.replaceChild(renderCard(story), old);
+              if (list[0] && list[0].id === story.id) {
+                featured.textContent = '';
+                renderHero(story);
+              }
+              added.push(story);
+              return;
+            }
             cards.insertBefore(renderCard(story), soon);
             added.push(story);
           });
