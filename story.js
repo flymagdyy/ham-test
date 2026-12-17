@@ -7,7 +7,7 @@
   var MEDIA_BASE = (window.HAM_CONFIG && window.HAM_CONFIG.MEDIA_BASE) || '';
   function media(path) {
     if (!path) return path;
-    return /^https?:/i.test(path) ? path : MEDIA_BASE + path;
+    return /^(https?:|blob:|data:)/i.test(path) ? path : MEDIA_BASE + path;
   }
 
   var params = new URLSearchParams(window.location.search);
@@ -100,11 +100,30 @@
     headBox.appendChild(el('p', 'notice', 'لم نجد هذه الحكاية. ارجع إلى قائمة الحكايات.'));
   }
 
-  fetch('story-' + id + '.json', { cache: 'no-store' })
-    .then(function (res) {
-      if (!res.ok) throw new Error('story ' + id + ' ' + res.status);
-      return res.json();
-    })
+  // حكاية من الموقع، أو حلقة نزلت بعد التثبيت ومحفوظة في الأبلكيشن
+  function loadStory() {
+    return fetch('story-' + id + '.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('story ' + id + ' ' + res.status);
+        return res.json();
+      })
+      .catch(function () {
+        if (!window.HamEpisodes || !window.HamEpisodes.manifestUrl) throw new Error('not found');
+        return window.HamEpisodes.story(id).then(function (ep) {
+          if (!ep) throw new Error('not found');
+          return {
+            title: ep.title,
+            subtitle: ep.subtitle,
+            narrator: ep.narrator,
+            stations: ep.stations || [],
+            cover: ep.cover,
+            media: { audio: { src: ep.audio, duration: ep.duration } }
+          };
+        });
+      });
+  }
+
+  loadStory()
     .then(function (story) {
       document.title = 'حم — ' + story.title;
       if (headTitle) headTitle.textContent = story.title;
