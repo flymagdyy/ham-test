@@ -137,6 +137,59 @@
       /* كود الجهاز + حالة الاشتراك */
       document.getElementById('payDev').textContent = window.HamLicense.deviceCode();
 
+      /* إلغاء الاشتراك: تأكيد قبل التنفيذ، وبعدها الأبلكيشن بيرجع لشاشة القفل */
+      function addCancel(status) {
+        var box = document.createElement('div');
+        box.className = 'pay-cancel';
+
+        var ask = document.createElement('div');
+        ask.className = 'pay-cancel-ask';
+        ask.hidden = true;
+        var q = document.createElement('p');
+        q.className = 'pay-cancel-q';
+        q.textContent = 'متأكد إنك عايز تلغي الاشتراك؟ الحكايات هتقفل على الجهاز ده، والمفتاح الحالي مش هينفع تاني. الرجوع محتاج مفتاح جديد من البائع.';
+        ask.appendChild(q);
+
+        var yes = document.createElement('button');
+        yes.type = 'button';
+        yes.className = 'pay-cancel-btn is-danger';
+        yes.textContent = 'أيوه، الغي الاشتراك';
+        ask.appendChild(yes);
+
+        var no = document.createElement('button');
+        no.type = 'button';
+        no.className = 'pay-cancel-btn';
+        no.textContent = 'لأ، سيبها زي ما هي';
+        ask.appendChild(no);
+
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'pay-cancel-btn is-quiet';
+        open.textContent = 'إلغاء الاشتراك';
+        box.appendChild(open);
+        box.appendChild(ask);
+        status.appendChild(box);
+
+        open.addEventListener('click', function () {
+          open.hidden = true;
+          ask.hidden = false;
+        });
+        no.addEventListener('click', function () {
+          ask.hidden = true;
+          open.hidden = false;
+        });
+        yes.addEventListener('click', function () {
+          window.HamLicense.cancel();
+          ask.hidden = true;
+          open.hidden = true;
+          var done = document.createElement('p');
+          done.className = 'pay-cancel-done';
+          done.textContent = 'اتلغى الاشتراك. الحكايات قفلت على الجهاز ده.';
+          status.appendChild(done);
+          setTimeout(function () { window.location.href = './'; }, 1200);
+        });
+      }
+
       var s = window.HamLicense.current();
       var status = document.getElementById('payStatus');
       if (s.ok) {
@@ -148,6 +201,7 @@
         status.appendChild(b);
         status.appendChild(document.createTextNode(' يوم. للتفعيل على جهاز تاني أو التجديد، اتبع الخطوات فوق بمفتاح جديد.'));
         status.hidden = false;
+        addCancel(status);
       } else if (s.reason === 'expired') {
         status.textContent = 'اشتراكك انتهى. حوّل وجدّد، وهتلاقي كود الجهاز تحت جاهز للبعت.';
         status.hidden = false;
