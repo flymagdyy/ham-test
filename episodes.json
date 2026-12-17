@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "stories": [
+    {
+      "id": "ibnmasud",
+      "title": "عبد الله بن مسعود",
+      "subtitle": "رضي الله عنه",
+      "duration": 748.85,
+      "cover": "https://flymagdyy.github.io/ham/media/ibnmasud/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham/media/ibnmasud/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham/media/ibnmasud/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham/data/stories/ibnmasud.json"
+    }
+  ]
+}
