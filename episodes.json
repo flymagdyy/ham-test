@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 3,
+  "version": 4,
   "stories": [
     {
       "id": "ibnmasud",
@@ -32,6 +32,16 @@
       "coverTall": "https://flymagdyy.github.io/ham/media/anas/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/anas/narration.mp3",
       "story": "https://flymagdyy.github.io/ham/data/stories/anas.json"
+    },
+    {
+      "id": "abudardaa",
+      "title": "أبو الدرداء",
+      "subtitle": "رضي الله عنه",
+      "duration": 720.48,
+      "cover": "https://flymagdyy.github.io/ham-test/media/abudardaa/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/abudardaa/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/abudardaa/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/abudardaa/story.json"
     }
   ]
 }
