@@ -110,30 +110,52 @@
     };
   }
 
-  /* تنزيل أي ملف ناقص لحلقة واحدة */
+  /* حجم الملف على الموقع، عشان نعرف إذا اتغيّر من غير ما ننزّله كله */
+  function remoteSize(url) {
+    return fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var n = r.headers.get('content-length');
+      return n ? Number(n) : null;
+    }).catch(function () { return null; });
+  }
+
+  function sigOf(entry) { return JSON.stringify(entry); }
+
+  function haveAll(id) {
+    return Promise.all(['story.json', 'cover', 'audio'].map(function (name) {
+      return get('files', fileKey(id, name)).then(function (b) { return !!b; });
+    })).then(function (f) { return f[0] && f[1] && f[2]; });
+  }
+
+  /* بينزّل الملف لو ناقص أو لو حجمه على الموقع اتغيّر (يعني اتبدّل) */
+  function ensureFile(id, name, url) {
+    if (!url) return Promise.resolve(false);
+    return get('files', fileKey(id, name)).then(function (have) {
+      if (!have) {
+        return fetchBlob(url).then(function (blob) { return put('files', fileKey(id, name), blob); }).then(function () { return true; });
+      }
+      return remoteSize(url).then(function (size) {
+        if (size == null || size === have.size) return false;
+        return fetchBlob(url).then(function (blob) { return put('files', fileKey(id, name), blob); }).then(function () { return true; });
+      });
+    });
+  }
+
+  /* ملف الحكاية (فيه المحطات) بيتنزّل دايمًا لما المانيفست يتغيّر */
   function syncOne(entry) {
     var id = entry.id;
-    var jobs = [];
-
-    function ensure(name, url, transform) {
-      if (!url) return Promise.resolve();
-      return get('files', fileKey(id, name)).then(function (have) {
-        if (have) return null;
-        return fetchBlob(url).then(function (blob) {
-          return transform ? transform(blob) : blob;
-        }).then(function (blob) {
-          return put('files', fileKey(id, name), blob);
-        });
-      });
-    }
-
-    // الحكاية (فيها المحطات) والغلاف والصوت
-    var storyUrl = entry.story || entry.stations || entry.storyUrl;
-    jobs.push(ensure('story.json', storyUrl));
-    jobs.push(ensure('cover', entry.cover));
-    jobs.push(ensure('coverTall', entry.coverTall));
-    jobs.push(ensure('audio', entry.audio || entry.audioUrl));
-    return Promise.all(jobs);
+    var sig = sigOf(entry);
+    return Promise.all([get('kv', 'sig:' + id), haveAll(id)]).then(function (r) {
+      var unchanged = (r[0] === sig) && r[1];
+      if (unchanged) return null;
+      var storyUrl = entry.story || entry.stations || entry.storyUrl;
+      var audioUrl = entry.audio || entry.audioUrl;
+      return Promise.all([
+        ensureFile(id, 'audio', audioUrl),
+        ensureFile(id, 'cover', entry.cover),
+        ensureFile(id, 'coverTall', entry.coverTall),
+        fetchBlob(storyUrl).then(function (blob) { return put('files', fileKey(id, 'story.json'), blob); })
+      ]).then(function () { return put('kv', 'sig:' + id, sig); });
+    });
   }
 
   function readManifest() {
