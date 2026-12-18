@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 4,
+  "version": 5,
   "stories": [
     {
       "id": "ibnmasud",
@@ -42,6 +42,16 @@
       "coverTall": "https://flymagdyy.github.io/ham-test/media/abudardaa/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/abudardaa/narration.mp3",
       "story": "https://flymagdyy.github.io/ham-test/media/abudardaa/story.json"
+    },
+    {
+      "id": "saidbinzayd",
+      "title": "سعيد بن زيد",
+      "subtitle": "رضي الله عنه",
+      "duration": 680.08,
+      "cover": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/story.json"
     }
   ]
 }
