@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updated": "2026-12-18T23:18:52.648960Z",
+  "updated": "2026-12-18T23:20:00.586615Z",
   "keys": [
     {
       "h": "c97b4e0db0bf6e53864f1234a0f0029af31d9a563f1427f9d0b83837bcdca10d",
       "deviceCode": "YX4GM",
       "expiresAt": 1800227700000,
-      "revoked": true,
+      "revoked": false,
       "note": "test device"
     }
   ]
