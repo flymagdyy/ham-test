@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 5,
+  "version": 6,
   "stories": [
     {
       "id": "ibnmasud",
@@ -52,6 +52,16 @@
       "coverTall": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/narration.mp3",
       "story": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/story.json"
+    },
+    {
+      "id": "khabab",
+      "title": "خباب بن الأرت",
+      "subtitle": "رضي الله عنه",
+      "duration": 709.82,
+      "cover": "https://flymagdyy.github.io/ham-test/media/khabab/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/khabab/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/khabab/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/khabab/story.json"
     }
   ]
 }
