@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 8,
+  "version": 9,
   "stories": [
     {
       "id": "ibnmasud",
@@ -82,6 +82,17 @@
       "coverTall": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/narration.mp3",
       "story": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/story.json"
+    },
+    {
+      "id": "asmabintabubakr",
+      "title": "أسماء بنت أبي بكر",
+      "subtitle": "رضي الله عنها",
+      "narrator": "هيثم",
+      "duration": 444.431,
+      "cover": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/story.json"
     }
   ]
 }
