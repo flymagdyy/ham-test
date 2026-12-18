@@ -528,3 +528,45 @@ html[data-lock="open"] #lockRoot { display: none; }
 }
 
 .pay-cancel-done { margin: 0; font-size: 13px; color: #6b3a2c; }
+
+/* ---------- شاشة المفتاح وقت فتح حكاية مقفولة ---------- */
+
+.gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(21, 34, 50, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: auto;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.gate-holder { position: relative; width: 100%; max-width: 420px; }
+.gate-holder .lock { min-height: 0; padding: 0; display: block; }
+
+.gate-close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: #6b5d4d;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.card.is-locked .card-img { filter: saturate(0.9); }
+.card-lock {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #9c3125;
+  letter-spacing: 0;
+}
