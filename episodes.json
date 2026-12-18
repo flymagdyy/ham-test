@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 7,
+  "version": 8,
   "stories": [
     {
       "id": "ibnmasud",
@@ -72,6 +72,16 @@
       "coverTall": "https://flymagdyy.github.io/ham-test/media/ibnabbas/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/ibnabbas/narration.mp3",
       "story": "https://flymagdyy.github.io/ham-test/media/ibnabbas/story.json"
+    },
+    {
+      "id": "usamabinzaid",
+      "title": "أسامة بن زيد",
+      "subtitle": "رضي الله عنه",
+      "duration": 716.16,
+      "cover": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/story.json"
     }
   ]
 }
