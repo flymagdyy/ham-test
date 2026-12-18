@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 6,
+  "version": 7,
   "stories": [
     {
       "id": "ibnmasud",
@@ -62,6 +62,16 @@
       "coverTall": "https://flymagdyy.github.io/ham-test/media/khabab/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/khabab/narration.mp3",
       "story": "https://flymagdyy.github.io/ham-test/media/khabab/story.json"
+    },
+    {
+      "id": "ibnabbas",
+      "title": "عبد الله بن عباس",
+      "subtitle": "رضي الله عنه",
+      "duration": 719.88,
+      "cover": "https://flymagdyy.github.io/ham-test/media/ibnabbas/cover.jpg",
+      "coverTall": "https://flymagdyy.github.io/ham-test/media/ibnabbas/cover-tall.jpg",
+      "audio": "https://flymagdyy.github.io/ham-test/media/ibnabbas/narration.mp3",
+      "story": "https://flymagdyy.github.io/ham-test/media/ibnabbas/story.json"
     }
   ]
 }
