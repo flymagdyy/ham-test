@@ -1,8 +1,7 @@
 (function () {
   'use strict';
 
-  /* النسخة المقفولة: مفيش بيانات بتتحمّل قبل التحقق من المفتاح */
-  if (window.HamLock && !window.HamLock.active()) return;
+  /* الحكايات المجانية بتفتح عادي. الحكاية المقفولة بتطلّب المفتاح وقت فتحها بس. */
 
   var MEDIA_BASE = (window.HAM_CONFIG && window.HAM_CONFIG.MEDIA_BASE) || '';
   function media(path) {
@@ -12,6 +11,9 @@
 
   var params = new URLSearchParams(window.location.search);
   var id = (params.get('id') || 'abubakr').replace(/[^a-z0-9_-]/gi, '');
+
+  /* مقفولة ومفيش مفتاح: شاشة المفتاح بتظهر فوق الصفحة، والصوت مش بيشتغل */
+  if (window.HamLock && window.HamLock.gate && !window.HamLock.gate(id)) return;
   var player = null;
 
   var headTitle = document.getElementById('headTitle');
