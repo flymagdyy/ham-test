@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>حم — مفاتيح نسخة المتجر</title>
+<style>
+  :root{--ink:#2a2118;--mut:#6b5d4d;--line:rgba(36,29,22,.14);--card:#fffdf8;--bg:#fbf6ec;--acc:#b4552a;--ok:#2f6b45;--bad:#9c3125}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:22px 16px 60px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{font-size:13px;color:var(--mut);line-height:1.7;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px}
+  input,select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:15px}
+  input[dir=ltr],select{direction:ltr;font-family:ui-monospace,monospace}
+  button{margin-top:12px;padding:12px 16px;border:0;border-radius:11px;background:var(--acc);color:#fff;font-size:14px;cursor:pointer}
+  button.ghost{background:#efe6d8;color:#4a3c2c}
+  button:disabled{opacity:.55}
+  .out{margin-top:12px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .key{direction:ltr;font-family:ui-monospace,monospace;background:#f4ecdf;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  .mono{direction:ltr;font-family:ui-monospace,monospace;font-size:12px}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  .note{font-size:12px;color:var(--mut);line-height:1.8;margin-top:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:150px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مفاتيح نسخة المتجر</h1>
+  <p class="sub">الصفحة دي مفيها أي سر مكتوب. المفتاح اللي بتطلّعه بيتوقّع بالسر اللي بتكتبه انت هنا، وبيتحفظ في المتصفح ده بس.
+  المفتاح مايشتغلش غير لما يتضاف للقايمة المنشورة (<span class="mono">store-keys.json</span>)، والتطبيق بيتأكد منه من القايمة.</p>
+
+  <div class="card">
+    <h2>1. الإعداد (مرة واحدة على الجهاز ده)</h2>
+    <label for="sec">سر التوقيع (KEY_SECRET) — بيتحفظ في المتصفح ده بس</label>
+    <input id="sec" type="password" autocomplete="off" spellcheck="false" placeholder="اكتب السر هنا">
+    <label for="tok">توكن GitHub (صلاحية Contents على ham-test) — لنشر القايمة</label>
+    <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <button class="ghost" id="saveCfg" type="button">احفظ الإعداد</button>
+    <div class="out" id="cfgOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. طلّع مفتاح</h2>
+    <div class="row">
+      <div>
+        <label for="dev">كود الجهاز (5 حروف من شاشة القفل)</label>
+        <input id="dev" type="text" maxlength="8" placeholder="9F4J2">
+      </div>
+      <div>
+        <label for="dur">المدة</label>
+        <select id="dur">
+          <option value="3">3 دقايق (تجربة)</option>
+          <option value="60">ساعة</option>
+          <option value="1440">يوم</option>
+          <option value="10080">7 أيام</option>
+          <option value="43200" selected>30 يوم (الخطة)</option>
+        </select>
+      </div>
+    </div>
+    <button id="mint" type="button">طلّع المفتاح</button>
+    <div class="out" id="mintOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. المفاتيح والقايمة المنشورة</h2>
+    <div class="row">
+      <div><button class="ghost" id="pull" type="button">اقرأ القايمة من GitHub</button></div>
+      <div><button class="ghost" id="push" type="button">انشر القايمة</button></div>
+      <div><button class="ghost" id="legacy" type="button">استورد مفاتيح الصفحة القديمة</button></div>
+    </div>
+    <div class="out" id="listOut"></div>
+    <table id="tbl"><thead><tr><th>المفتاح</th><th>الجهاز</th><th>ينتهي</th><th>الحالة</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="note">القايمة فيها بصمة كل مفتاح (SHA-256) مش المفتاح نفسه، فمفيش مفتاح بيظهر على النت. بعد النشر استنى دقيقة تقريبًا لحد ما الصفحة تتحدّث، وبعدها المفتاح بيشتغل على الجهاز.</p>
+  </div>
+</div>
+<script src="crypto.js"></script>
+<script>
+(function(){
+  'use strict';
+  var HC = window.HamCrypto;
+  var SK_SEC='ham_store_admin_secret', SK_TOK='ham_store_admin_token', SK_KEYS='ham_store_admin_keys_v1';
+  var OLD_KEYS='ham_test_admin_keys_v1';
+  var GH={repo:'flymagdyy/ham-test', path:'store-keys.json', branch:'main'};
+  var EPOCH=Date.parse('2026-01-01T00:00:00Z');
+  var remote=null, dirty=false;
+
+  function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function write(k,v){try{ if(v===null)localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){}}
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function clean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
+  function fmt(s){return clean(s).replace(/(.{4})(?=.)/g,'$1-')}
+  function hex(b){var o='';for(var i=0;i<b.length;i++)o+=(b[i]+0x100).toString(16).slice(1);return o}
+  function keyHash(k){return hex(HC.sha256(HC.utf8(clean(k))))}
+  function arDate(ms){try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(ms))}catch(e){return new Date(ms).toLocaleDateString()}}
+  function secret(){return String(read(SK_SEC)||'')}
+  function token(){return String(read(SK_TOK)||'')}
+
+  function sign(devCode, minutes){
+    var s=secret();
+    if(!s) throw new Error('مفيش سر محفوظ');
+    var dev=HC.b32decode(devCode);
+    if(dev.length<3) throw new Error('كود الجهاز لازم 5 حروف');
+    var expMin=Math.floor(Date.now()/60000)+Math.round(minutes)-Math.round(EPOCH/60000);
+    if(expMin<0) expMin=0;
+    var kid=Math.floor(Math.random()*65536);
+    var p=new Uint8Array(10);
+    p[0]=1;
+    p[1]=(expMin>>>24)&255; p[2]=(expMin>>>16)&255; p[3]=(expMin>>>8)&255; p[4]=expMin&255;
+    p[5]=(kid>>>8)&255; p[6]=kid&255;
+    p[7]=dev[0]; p[8]=dev[1]; p[9]=dev[2];
+    var tag=HC.hmacSha256(HC.utf8(s),p).slice(0,5);
+    return HC.b32encode(HC.concat(p,tag));
+  }
+  function expOf(devCode, minutes){
+    return Math.floor(Date.now()/60000)*60000 + minutes*60000;
+  }
+
+  function load(){ try{return JSON.parse(read(SK_KEYS)||'[]')}catch(e){return []} }
+  function save(list){ write(SK_KEYS, JSON.stringify(list)); }
+  function findLocal(list,h){ for(var i=0;i<list.length;i++) if(list[i].h===h) return i; return -1; }
+
+  function render(){
+    var list=load(), tb=$('tbl').querySelector('tbody'), out='';
+    tb.innerHTML='';
+    if(!list.length){ $('listOut').innerHTML='<span class="note">مفيش مفاتيح محفوظة هنا لسه.</span>'; return; }
+    list.forEach(function(r,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="mono">'+(r.key?esc(r.key):'<span class="note">(بصمة بس)</span>')+'</td>'+
+        '<td class="mono">'+esc(r.deviceCode||'—')+'</td>'+
+        '<td>'+arDate(r.expiresAt)+'</td>'+
+        '<td class="'+(r.revoked?'bad':(r.expiresAt>Date.now()?'ok':'bad'))+'">'+(r.revoked?'موقوف':(r.expiresAt>Date.now()?'نشط':'منتهي'))+'</td>'+
+        '<td><button class="ghost" type="button" data-i="'+i+'">'+(r.revoked?'رجّعه':'أوقفه')+'</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll('button[data-i]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var i=Number(b.getAttribute('data-i')), list=load();
+        list[i].revoked=!list[i].revoked; save(list); dirty=true; render();
+        $('listOut').innerHTML='<span class="note">اتغيّرت الحالة هنا. دوس «انشر القايمة» عشان توصل للتطبيق.</span>';
+      });
+    });
+    $('listOut').innerHTML='<span class="note">'+list.length+' مفتاح محفوظ في المتصفح ده'+(dirty?' — فيه تغييرات مش منشورة':'')+'</span>';
+  }
+
+  function gh(method, body){
+    var t=token();
+    if(!t) return Promise.reject(new Error('مفيش توكن GitHub محفوظ'));
+    var url='https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path;
+    return fetch(url+'?ref='+GH.branch, {headers:{Authorization:'Bearer '+t, Accept:'application/vnd.github+json'}, cache:'no-store'})
+      .then(function(r){ return r.ok? r.json() : null; })
+      .then(function(cur){
+        var payload={message: body.message||'Store keys update', branch:GH.branch,
+          content: btoa(unescape(encodeURIComponent(body.text)))};
+        if(cur && cur.sha) payload.sha=cur.sha;
+        return fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(payload)});
+      })
+      .then(function(r){ if(!r.ok) return r.text().then(function(x){throw new Error('GitHub '+r.status+': '+x.slice(0,120))}); return r.json(); });
+  }
+
+  function publicList(){
+    var list=load(), keys=[];
+    list.forEach(function(r){
+      keys.push({h:r.h, deviceCode:String(r.deviceCode||'').toUpperCase(), expiresAt:Number(r.expiresAt)||0, revoked:!!r.revoked});
+    });
+    return {version:1, updated:new Date().toISOString(), keys:keys};
+  }
+
+  $('sec').value=secret(); $('tok').value=token();
+  $('saveCfg').addEventListener('click', function(){
+    write(SK_SEC, $('sec').value.trim());
+    write(SK_TOK, $('tok').value.trim());
+    $('cfgOut').innerHTML='<span class="ok">اتحفظ.</span>';
+  });
+
+  $('mint').addEventListener('click', function(){
+    var dev=$('dev').value.trim().toUpperCase(), mins=Number($('dur').value);
+    $('mintOut').textContent='';
+    try{
+      var key=sign(dev, mins), fk=fmt(key), exp=expOf(dev, mins), h=keyHash(fk);
+      var list=load(); var i=findLocal(list,h);
+      if(i<0) list.push({key:fk, h:h, deviceCode:dev, expiresAt:exp, createdAt:Date.now(), revoked:false});
+      save(list); dirty=true; render();
+      $('mintOut').innerHTML='<div class="key">'+esc(fk)+'</div><div class="note">ينتهي '+arDate(exp)+'. المفتاح ده مايشتغلش غير بعد ما تنشر القايمة.</div>';
+      navigator.clipboard && navigator.clipboard.writeText(fk).catch(function(){});
+    }catch(e){ $('mintOut').innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'; }
+  });
+
+  $('push').addEventListener('click', function(){
+    $('listOut').textContent='بننشر…';
+    var data=publicList();
+    gh('PUT',{message:'Store keys: publish list', text: JSON.stringify(data,null,2)+'\n'})
+      .then(function(){ dirty=false; render(); $('listOut').innerHTML='<span class="ok">اتنشرت ('+data.keys.length+' مفتاح). استنى دقيقة تقريبًا لحد ما الصفحة تتحدّث.</span>'; })
+      .catch(function(e){ $('listOut').innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'; });
+  });
+
+  $('pull').addEventListener('click', function(){
+    $('listOut').textContent='بنقرأ…';
+    var t=token();
+    if(!t){ $('listOut').innerHTML='<span class="bad">مفيش توكن محفوظ.</span>'; return; }
+    fetch('https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path+'?ref='+GH.branch,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'})
+      .then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error('GitHub '+r.status); return r.json(); })
+      .then(function(cur){
+        if(!cur){ $('listOut').innerHTML='<span class="note">القايمة لسه مش موجودة على GitHub.</span>'; return; }
+        var txt=new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g,'')), function(c){return c.charCodeAt(0)}));
+        var data=JSON.parse(txt), list=load();
+        (data.keys||[]).forEach(function(k){
+          var i=findLocal(list,k.h);
+          if(i<0) list.push({key:'', h:k.h, deviceCode:k.deviceCode||'', expiresAt:k.expiresAt||0, revoked:!!k.revoked});
+          else { list[i].revoked=!!k.revoked; list[i].expiresAt=k.expiresAt||list[i].expiresAt; list[i].deviceCode=k.deviceCode||list[i].deviceCode; }
+        });
+        save(list); dirty=false; render();
+        $('listOut').innerHTML='<span class="ok">اتقرأت '+((data.keys||[]).length)+' مفتاح من GitHub.</span>';
+      })
+      .catch(function(e){ $('listOut').innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'; });
+  });
+
+  $('legacy').addEventListener('click', function(){
+    var raw=read(OLD_KEYS), old=[];
+    try{ old=JSON.parse(raw||'[]') }catch(e){ old=[] }
+    if(!old.length){ $('listOut').innerHTML='<span class="note">مفيش مفاتيح قديمة محفوظة في المتصفح ده.</span>'; return; }
+    var list=load(), added=0;
+    old.forEach(function(o){
+      if(!o||!o.key) return;
+      var fk=fmt(o.key), h=keyHash(fk), i=findLocal(list,h);
+      if(i<0){ list.push({key:fk,h:h,deviceCode:String(o.deviceCode||'').toUpperCase(),expiresAt:Number(o.expiresAt)||0,createdAt:Number(o.createdAt)||Date.now(),revoked:!!o.revoked}); added++; }
+    });
+    save(list); dirty=true; render();
+    $('listOut').innerHTML='<span class="ok">اتضاف '+added+' مفتاح قديم. دوس «انشر القايمة» عشان يشتغلوا في نسخة المتجر.</span>';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
