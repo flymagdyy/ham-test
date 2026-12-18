@@ -1,9 +1,6 @@
 (function () {
   'use strict';
 
-  /* النسخة المقفولة: لو مفيش مفتاح ساري، الصفحة ماتتحمّلش أصلًا */
-  if (window.HamLock && !window.HamLock.active()) return;
-
   var MEDIA_BASE = (window.HAM_CONFIG && window.HAM_CONFIG.MEDIA_BASE) || '';
   function media(path) {
     if (!path) return path;
@@ -40,6 +37,25 @@
 
   function storyHref(story) {
     return 'story.html?id=' + encodeURIComponent(story.id);
+  }
+
+  /* حكاية مقفولة = مش من الخمس المجانية ومفيش مفتاح شغّال */
+  function lockedNow(story) {
+    var L = window.HamLock;
+    if (!L || !L.gate) return false;
+    if (L.active()) return false;
+    return !L.isFree(story.id);
+  }
+
+  /* الكارت المقفول بيفتح شاشة المفتاح وقت الضغط، مش بيقفل التطبيق */
+  function wireGate(a, story) {
+    if (!lockedNow(story)) return;
+    a.classList.add('is-locked');
+    a.addEventListener('click', function (e) {
+      if (!lockedNow(story)) return;
+      e.preventDefault();
+      window.HamLock.gate(story.id);
+    });
   }
 
   // The duration shown anywhere comes from the audio file itself, not from the
@@ -116,6 +132,7 @@
     link.appendChild(body);
     article.appendChild(link);
     featured.appendChild(article);
+    wireGate(link, story);
   }
 
   function renderCard(story) {
@@ -137,6 +154,10 @@
 
     a.appendChild(imgBox);
     a.appendChild(body);
+    if (lockedNow(story)) {
+      body.appendChild(el('p', 'card-lock', 'بالمفتاح'));
+    }
+    wireGate(a, story);
     return a;
   }
 
@@ -153,7 +174,11 @@
     featured.appendChild(n);
   }
 
-  fetch('stories.json', { cache: 'no-store' })
+  var boot = (window.HamLock && window.HamLock.ready) ? window.HamLock.ready : Promise.resolve();
+
+  boot.then(function () {
+    return fetch('stories.json', { cache: 'no-store' });
+  })
     .then(function (res) {
       if (!res.ok) throw new Error('stories.json ' + res.status);
       return res.json();
