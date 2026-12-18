@@ -68,6 +68,8 @@
     </div>
     <button id="mint" type="button">طلّع المفتاح</button>
     <div class="out" id="mintOut"></div>
+    <div class="out" id="pubOut"></div>
+    <button class="ghost" id="retry" type="button" hidden>جرّب تنشر تاني</button>
   </div>
 
   <div class="card">
@@ -182,16 +184,41 @@
     $('cfgOut').innerHTML='<span class="ok">اتحفظ.</span>';
   });
 
+  /* نشر القايمة أوتوماتيك بعد توليد المفتاح */
+  function publishNow(){
+    $('retry').hidden=true;
+    if(!token()){
+      $('pubOut').innerHTML='<span class="bad">⚠️ المفتاح اتطلع بس ماتنشرش: مفيش توكن GitHub محفوظ. حط التوكن فوق ودوس «جرّب تنشر تاني»، وإلا التطبيق مش هيقبل المفتاح.</span>';
+      $('retry').hidden=false;
+      return;
+    }
+    $('pubOut').innerHTML='<span class="note">بننشر القايمة…</span>';
+    var data=publicList();
+    gh('PUT',{message:'Store keys: publish list', text: JSON.stringify(data,null,2)+'\n'})
+      .then(function(){
+        dirty=false; render();
+        $('pubOut').innerHTML='<span class="ok">✓ المفتاح اتنشر ('+data.keys.length+' مفتاح في القايمة). التطبيق بيقبله بعد حوالي دقيقة، وقت ما الصفحة تتحدّث.</span>';
+        $('retry').hidden=true;
+      })
+      .catch(function(e){
+        $('pubOut').innerHTML='<span class="bad">⚠️ المفتاح اتطلع بس ماحصلش النشر: '+esc(e.message||e)+' — المفتاح اللي فوق مش هيتقبل لحد ما النشر ينجح. دوس «جرّب تنشر تاني».</span>';
+        $('retry').hidden=false;
+      });
+  }
+
+  $('retry').addEventListener('click', function(){ publishNow(); });
+
   $('mint').addEventListener('click', function(){
     var dev=$('dev').value.trim().toUpperCase(), mins=Number($('dur').value);
-    $('mintOut').textContent='';
+    $('mintOut').textContent=''; $('pubOut').textContent=''; $('retry').hidden=true;
     try{
       var key=sign(dev, mins), fk=fmt(key), exp=expOf(dev, mins), h=keyHash(fk);
       var list=load(); var i=findLocal(list,h);
       if(i<0) list.push({key:fk, h:h, deviceCode:dev, expiresAt:exp, createdAt:Date.now(), revoked:false});
       save(list); dirty=true; render();
-      $('mintOut').innerHTML='<div class="key">'+esc(fk)+'</div><div class="note">ينتهي '+arDate(exp)+'. المفتاح ده مايشتغلش غير بعد ما تنشر القايمة.</div>';
+      $('mintOut').innerHTML='<div class="key">'+esc(fk)+'</div><div class="note">ينتهي '+arDate(exp)+'.</div>';
       navigator.clipboard && navigator.clipboard.writeText(fk).catch(function(){});
+      publishNow();
     }catch(e){ $('mintOut').innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'; }
   });
 
