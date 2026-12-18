@@ -41,7 +41,18 @@ window.HAM_CONFIG = {
      ناقصة ويحفظها جوه الأبليكيشن. سيبها فاضية تقفل الميزة. */
   EPISODES_MANIFEST: 'https://flymagdyy.github.io/ham-test/episodes.json',
 
+  /* ── 7b. قايمة المفاتيح الموقوفة ──────────────────────────────
+     ملف صغير على الموقع فيه المفاتيح اللي اتوقفت. التطبيق بيقراه بعد فتح
+     القفل؛ لو المفتاح موجود فيه بترجع شاشة القفل. لو مفيش نت أو الملف مش
+     موجود، التطبيق بيكمّل عادي زي ما هو. */
+  REVOCATIONS_URL: 'https://flymagdyy.github.io/ham-test/revoked.json',
+
   /* ── 8. إعدادات بتتغيّر من غير تحديث الأبليكيشن ──────────────
      السعر دلوقتي. لو الملف مش موجود أو مفيش نت، الأبليكيشن بيمسك بالسعر فوق. */
-  REMOTE_CONFIG: 'https://flymagdyy.github.io/ham-test/app-config.json'
+  REMOTE_CONFIG: 'https://flymagdyy.github.io/ham-test/app-config.json',
+
+  /* ── 9. الحكايات المجانية ────────────────────────────────────
+     الخمس اللي بتفتح من غير مفتاح. بتتحدّث من app-config.json على الموقع،
+     والدول دول احتياطي لو الملف مش متاح. */
+  FREE_STORIES: ['abubakr', 'omar', 'uthman', 'ali', 'khalid']
 };
