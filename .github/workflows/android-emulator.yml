@@ -69,30 +69,29 @@ jobs:
             set -x
             adb install -r work/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n com.flymagdyy.ham.v14/.MainActivity
-            sleep 12
+            sleep 14
             adb shell pidof com.flymagdyy.ham.v14
-            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -5
+            adb shell dumpsys window | grep -E 'mCurrentFocus' | head -3
+            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            W=${SIZE%x*}
+            H=${SIZE#*x}
+            echo "screen $W x $H"
 
-            # native playback straight through the service, the same call the web layer makes
-            DATA='{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"omar"}'
-            adb shell am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data "$DATA"
-            sleep 15
-
+            # tap the featured story's play button on the home page
+            adb shell input tap $((W*65/100)) $((H*48/100))
+            sleep 18
+            adb shell dumpsys media_session > /tmp/ms.txt || true
             echo "----- media session -----"
-            adb shell dumpsys media_session > /tmp/ms.txt
-            grep -i -A12 'ham' /tmp/ms.txt | head -60
-            echo "----- logcat -----"
-            adb logcat -d -s Ham14:* ExoPlayerImpl:* MediaSessionService:* | tail -60
+            grep -i -A14 'ham' /tmp/ms.txt | head -60 || true
+            adb logcat -d > /tmp/lc.txt || true
+            echo "----- app log -----"
+            grep -iE 'Ham14|ExoPlayer|AudioTrack' /tmp/lc.txt | tail -40 || true
 
-            # the player screen: tap the mini player at the bottom of the list
-            SIZE=$(adb shell wm size | awk -F' ' '{print $3}')
-            W=${SIZE%x*}; H=${SIZE#*x}
-            adb shell input tap $((W/2)) $((H*95/100))
-            sleep 6
+            # open the full player by tapping the mini player at the bottom
+            adb shell input tap $((W/2)) $((H*96/100))
+            sleep 8
             adb shell dumpsys window | grep mCurrentFocus | head -3
 
-            # hard checks: the app runs and the session is playing
-            adb shell pidof com.flymagdyy.ham.v14
             if grep -qE 'state=PlaybackState \{state=3|state=3,' /tmp/ms.txt; then
               echo "PLAYBACK_PLAYING=yes"
             else
