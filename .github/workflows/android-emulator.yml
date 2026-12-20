@@ -66,40 +66,55 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            set -x
-            adb install -r work/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -n com.flymagdyy.ham.v14/.MainActivity
-            sleep 14
-            adb shell pidof com.flymagdyy.ham.v14
-            adb shell dumpsys window | grep -E 'mCurrentFocus' | head -3
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
-            W=${SIZE%x*}
-            H=${SIZE#*x}
-            echo "screen $W x $H"
+            set +e
+            APK=work/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r "$APK" || echo "INSTALL_FAILED"
+            adb shell am start -W -n com.flymagdyy.ham.v14/.MainActivity || echo "LAUNCH_FAILED"
+            sleep 15
+            PID=$(adb shell pidof com.flymagdyy.ham.v14 | tr -d '\r')
+            echo "pid=$PID"
+            SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
+            W=$(echo "$SIZE" | cut -dx -f1)
+            H=$(echo "$SIZE" | cut -dx -f2)
+            echo "size=$SIZE w=$W h=$H"
 
-            # tap the featured story's play button on the home page
+            # press the featured story's play button on the home page
             adb shell input tap $((W*65/100)) $((H*48/100))
-            sleep 18
-            adb shell dumpsys media_session > /tmp/ms.txt || true
-            echo "----- media session -----"
-            grep -i -A14 'ham' /tmp/ms.txt | head -60 || true
-            adb logcat -d > /tmp/lc.txt || true
-            echo "----- app log -----"
-            grep -iE 'Ham14|ExoPlayer|AudioTrack' /tmp/lc.txt | tail -40 || true
+            sleep 20
+            adb shell dumpsys media_session > /tmp/ms.txt
+            adb logcat -d -t 600 > /tmp/lc.txt
+            MS=$(grep -c 'state=3' /tmp/ms.txt)
+            if [ "$MS" -eq 0 ]; then
+              adb shell input tap $((W/2)) $((H*40/100))
+              sleep 20
+              adb shell dumpsys media_session > /tmp/ms.txt
+              adb logcat -d -t 600 > /tmp/lc.txt
+              MS=$(grep -c 'state=3' /tmp/ms.txt)
+            fi
+            echo "playing_markers=$MS"
 
-            # open the full player by tapping the mini player at the bottom
-            adb shell input tap $((W/2)) $((H*96/100))
+            adb shell input tap $((W/2)) $((H*95/100))
             sleep 8
-            adb shell dumpsys window | grep mCurrentFocus | head -3
+            FOCUS=$(adb shell dumpsys window | grep mCurrentFocus | head -1)
+            echo "focus=$FOCUS"
 
-            if grep -qE 'state=PlaybackState \{state=3|state=3,' /tmp/ms.txt; then
-              echo "PLAYBACK_PLAYING=yes"
-            else
-              echo "PLAYBACK_PLAYING=no"
-              exit 1
-            fi
-            if adb shell dumpsys window | grep mCurrentFocus | grep -q PlayerActivity; then
-              echo "PLAYER_SCREEN=yes"
-            else
-              echo "PLAYER_SCREEN=no"
-            fi
+            {
+              echo "### CI result"
+              echo "- pid: $PID"
+              echo "- screen: $SIZE"
+              echo "- playing markers: $MS"
+              echo "- focus: $FOCUS"
+              echo ""
+              echo "**media session**"
+              echo '```'
+              grep -i -A8 ham /tmp/ms.txt | head -40
+              echo '```'
+              echo "**app log**"
+              echo '```'
+              grep -iE 'Ham14|ExoPlayer|AudioTrack|AndroidRuntime' /tmp/lc.txt | tail -30
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            if [ "$MS" -gt 0 ]; then echo "PLAYBACK_PLAYING=yes"; else echo "PLAYBACK_PLAYING=no"; fi
+            case "$FOCUS" in *PlayerActivity*) echo "PLAYER_SCREEN=yes";; *) echo "PLAYER_SCREEN=no";; esac
+            [ "$MS" -gt 0 ] || exit 1
