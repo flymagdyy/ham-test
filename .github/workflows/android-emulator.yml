@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Fetch source
         run: |
           curl -sSL -o src.tar.gz https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-source-ci.tar.gz
