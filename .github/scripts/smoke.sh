@@ -62,9 +62,12 @@ if ! grep -q 'com.flymagdyy.ham.v14' ms.txt; then
   done
 fi
 
-sleep 5
+say "waiting 35s for playback to settle"
+sleep 35
 adb shell dumpsys media_session > ms.txt 2>&1
 adb shell dumpsys audio > audio.txt 2>&1
+say "===== full state lines ====="
+grep -A3 'state=PlaybackState' ms.txt | head -20 >> "$REPORT"
 say "===== dumpsys media_session ====="
 grep -i -B2 -A10 'ham.v14' ms.txt | head -40 >> "$REPORT"
 say "===== dumpsys audio (players) ====="
