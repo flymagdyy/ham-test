@@ -1,0 +1,160 @@
+name: light-build-verify
+
+# Clean-install check for the light build (com.flymagdyy.ham.free2).
+# Boots an emulator, installs the published APK, and checks three things:
+#   1. the eight new episodes' files arrive on the device without any key
+#   2. playback is refused without a key
+#   3. playback works once a valid key is entered
+# Triggered by hand only. Does not touch the android-emulator workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK to install
+        required: false
+        default: https://github.com/flymagdyy/ham-test/releases/download/free2-v1.2/ham-free2-1.2.apk
+      mode:
+        description: probe (gather state) or full (tap through lock + key)
+        required: false
+        default: probe
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download the APK
+        run: |
+          curl -sSL -o light.apk "${{ github.event.inputs.apk_url }}"
+          ls -l light.apk
+          sha256sum light.apk
+
+      - name: Boot emulator, install and check
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set +e
+            PKG=com.flymagdyy.ham.free2
+            OUT=$RUNNER_TEMP/out
+            mkdir -p "$OUT"
+            adb install -r light.apk || echo "INSTALL_FAILED"
+            adb shell pm list packages | grep "$PKG"
+            adb shell am start -W -n "$PKG/.MainActivity" || echo "LAUNCH_FAILED"
+            sleep 30
+            SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
+            W=$(echo "$SIZE" | cut -dx -f1); H=$(echo "$SIZE" | cut -dx -f2)
+            echo "screen=$SIZE w=$W h=$H"
+            adb exec-out screencap -p > "$OUT/01-catalogue-top.png"
+
+            # ---- evidence 1: the eight episodes' files are on the device, no key
+            adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+            BASE="/data/data/$PKG/app_webview/Default"
+            echo "=== indexeddb dirs ==="
+            adb shell "ls -la '$BASE/IndexedDB'" 2>&1 | head -10
+            echo "=== indexeddb bytes ==="
+            adb shell "du -sk '$BASE/IndexedDB'" 2>&1
+            echo "=== indexeddb file count ==="
+            adb shell "find '$BASE/IndexedDB' -type f | wc -l" 2>&1
+            echo "=== leveldb local storage keys ==="
+            adb shell "grep -a -o 'ham_test_device_id.\\{0,60\\}' '$BASE/Local Storage/leveldb/'* 2>/dev/null | head -3" 2>&1
+
+            # device id -> device code -> a valid 30-day key, computed here
+            RAW=$(adb shell "cat '$BASE/Local Storage/leveldb/'*.log 2>/dev/null | tr -d '\\0' | grep -a -o 'ham_test_device_id[^0-9a-f]*[0-9a-f]\\{8\\}-[0-9a-f]\\{4\\}-[0-9a-f]\\{4\\}-[0-9a-f]\\{4\\}-[0-9a-f]\\{12\\}' | head -1" | tr -d '\r')
+            echo "raw device row: $RAW"
+            DEVID=$(echo "$RAW" | grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' | head -1)
+            echo "device id: $DEVID"
+            KEY=$(DEVID="$DEVID" python3 - <<'PY'
+            import os, hmac, hashlib, base64, time
+            dev_id = os.environ.get('DEVID','').strip()
+            secret = b'zT9BiKKHD97O_F-CGW2X_Ye5u_oNE9Gmlrv2Q8NR1UU73F-n'
+            epoch = 1767225600  # 2026-01-01T00:00:00Z
+            if not dev_id:
+                print('')
+                raise SystemExit
+            dev = hashlib.sha256(('ham-dev-1|' + dev_id).encode()).digest()[:3]
+            exp_min = int((time.time() + 30*86400 - epoch)//60) & 0xFFFFFFFF
+            payload = bytes([1]) + exp_min.to_bytes(4,'big') + (1).to_bytes(2,'big') + dev
+            tag = hmac.new(secret, payload, hashlib.sha256).digest()[:5]
+            print(base64.b32encode(payload + tag).decode().rstrip('='))
+            PY
+            )
+            echo "key computed: ${#KEY} chars"
+
+            # ---- catalogue bottom: the eight new cards
+            adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+            adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+            adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+            adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 2
+            adb exec-out screencap -p > "$OUT/02-catalogue-bottom.png"
+
+            # ---- evidence 2: a locked card refuses playback (goes to the pay page)
+            adb shell input tap $((W/2)) $((H*60/100)); sleep 6
+            adb exec-out screencap -p > "$OUT/03-tap-locked.png"
+            adb shell dumpsys window | grep -m1 mCurrentFocus
+
+            if [ "${{ github.event.inputs.mode }}" = "full" ]; then
+              # ---- evidence 3: enter the key, then play one of the eight
+              adb shell input tap $((W/2)) $((H*72/100)); sleep 2
+              adb shell input text "$KEY"; sleep 1
+              adb exec-out screencap -p > "$OUT/04-key-typed.png"
+              adb shell input keyevent 111; sleep 1
+              adb shell input tap $((W/2)) $((H*80/100)); sleep 8
+              adb exec-out screencap -p > "$OUT/05-after-key.png"
+              adb shell am start -W -n "$PKG/.MainActivity"; sleep 20
+              adb exec-out screencap -p > "$OUT/06-unlocked-catalogue.png"
+              adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+              adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+              adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 1
+              adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*20/100)) 300; sleep 2
+              adb exec-out screencap -p > "$OUT/07-unlocked-bottom.png"
+              adb shell input tap $((W/2)) $((H*60/100)); sleep 10
+              adb exec-out screencap -p > "$OUT/08-story.png"
+              adb shell input tap $((W/2)) $((H*45/100)); sleep 10
+              adb exec-out screencap -p > "$OUT/09-playing.png"
+              adb shell dumpsys audio | grep -iE "players|AudioPlaybackConfiguration" | head -20
+            fi
+
+            adb shell dumpsys webviewupdate 2>/dev/null | head -5
+            echo "=== files ==="; ls -l "$OUT"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-verify-shots
+          path: ${{ runner.temp }}/out/*.png
+          if-no-files-found: warn
+
+      - name: Publish the evidence into the repo
+        if: always()
+        run: |
+          OUT=$RUNNER_TEMP/out
+          mkdir -p "$GITHUB_WORKSPACE/verify-shots"
+          cp "$OUT"/*.png "$GITHUB_WORKSPACE/verify-shots/" 2>/dev/null || true
+          {
+            echo "run: ${{ github.run_id }}"
+            echo "mode: ${{ github.event.inputs.mode }}"
+            echo "apk: ${{ github.event.inputs.apk_url }}"
+            echo "apk sha256: $(sha256sum light.apk | cut -d' ' -f1)"
+            echo "date: $(date -u)"
+          } > "$GITHUB_WORKSPACE/verify-shots/summary.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "ci@instinct.local"
+          git config user.name "light build check"
+          git add verify-shots
+          git commit -qm "Light build clean-install evidence [skip ci]" || echo "nothing to commit"
+          git push 2>&1 | tail -2 || true
