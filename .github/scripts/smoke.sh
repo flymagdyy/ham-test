@@ -25,15 +25,24 @@ H=$(echo "$SIZE" | cut -dx -f2)
 say "SCREEN=$SIZE"
 
 dump_ui() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null
-  say "UI_DUMP_BYTES=$(wc -c < ui.xml 2>/dev/null)"
+  # the WebView exposes its accessibility tree a few seconds after the page paints
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null
+    B=$(wc -c < ui.xml 2>/dev/null)
+    say "UI_DUMP_TRY=$i BYTES=$B"
+    if [ "${B:-0}" -gt 4000 ]; then break; fi
+    sleep 4
+  done
 }
 
 # tap the centre of the first node whose text contains the given label
 tap_label() {
   LABEL="$1"
-  LINE=$(grep -o "<node[^>]*text=\"$LABEL\"[^>]*>" ui.xml 2>/dev/null | head -1)
+  LINE=$(grep -o "<node[^>]*text=\"[^\"]*$LABEL[^\"]*\"[^>]*>" ui.xml 2>/dev/null | head -1)
+  if [ -z "$LINE" ]; then
+    LINE=$(grep -o "<node[^>]*content-desc=\"[^\"]*$LABEL[^\"]*\"[^>]*>" ui.xml 2>/dev/null | head -1)
+  fi
   if [ -z "$LINE" ]; then
     say "TAP_LABEL=$LABEL NOT_FOUND"
     return 1
@@ -54,7 +63,7 @@ tap_label() {
 dump_ui
 grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
 
-if ! tap_label "اسمع الحكاية"; then
+if ! tap_label "اسمع" && ! tap_label "الحكاية"; then
   say "FALLBACK_TAP_PLAY"
   adb shell input tap $((W * 65 / 100)) $((H * 50 / 100))
 fi
