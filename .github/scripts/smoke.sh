@@ -36,29 +36,10 @@ dump_ui() {
   done
 }
 
-# tap the centre of the best on-screen node whose text contains the given label:
-# among the matches, keep only nodes fully inside the screen and take the widest one
+# tap the centre of the best on-screen node whose text contains the given label
 tap_label() {
   LABEL="$1"
-  BOX=$(awk -v label="$LABEL" -v H="$H" '
-    {
-      line = $0
-      while (match(line, /<node[^>]*>/)) {
-        node = substr(line, RSTART, RLENGTH)
-        line = substr(line, RSTART + RLENGTH)
-        if (node !~ ("text=\"[^\"]*" label) && node !~ ("content-desc=\"[^\"]*" label)) continue
-        if (!match(node, /bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"/)) continue
-        b = substr(node, RSTART + 8, RLENGTH - 9)
-        gsub(/[][,]/, " ", b)
-        split(b, c, " ")
-        x1 = c[1] + 0; y1 = c[2] + 0; x2 = c[3] + 0; y2 = c[4] + 0
-        if (y2 > H - 40) continue
-        area = (x2 - x1) * (y2 - y1)
-        if (area > best) { best = area; bx = int((x1 + x2) / 2); by = int((y1 + y2) / 2) }
-      }
-    }
-    END { if (best > 0) print bx, by }
-  ' ui.xml)
+  BOX=$(python3 .github/scripts/find_node.py "$LABEL" "$H" ui.xml)
   if [ -z "$BOX" ]; then
     say "TAP_LABEL=$LABEL NOT_FOUND"
     return 1
@@ -71,11 +52,19 @@ tap_label() {
 dump_ui
 grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
 
-if ! tap_label "اسمع" && ! tap_label "الحكاية"; then
-  say "FALLBACK_TAP_PLAY"
-  adb shell input tap $((W * 65 / 100)) $((H * 50 / 100))
+# open the story page from its card, then press play there
+if ! tap_label "عمر"; then
+  say "FALLBACK_TAP_CARD"
+  adb shell input tap $((W / 2)) $((H * 30 / 100))
 fi
-sleep 16
+sleep 12
+dump_ui
+grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
+if ! tap_label "تشغيل"; then
+  say "FALLBACK_TAP_PLAY"
+  adb shell input tap $((W * 50 / 100)) $((H * 55 / 100))
+fi
+sleep 18
 adb shell dumpsys media_session > ms.txt 2>&1
 adb shell dumpsys audio > audio.txt 2>&1
 
