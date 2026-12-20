@@ -36,27 +36,35 @@ dump_ui() {
   done
 }
 
-# tap the centre of the first node whose text contains the given label
+# tap the centre of the best on-screen node whose text contains the given label:
+# among the matches, keep only nodes fully inside the screen and take the widest one
 tap_label() {
   LABEL="$1"
-  LINE=$(grep -o "<node[^>]*text=\"[^\"]*$LABEL[^\"]*\"[^>]*>" ui.xml 2>/dev/null | head -1)
-  if [ -z "$LINE" ]; then
-    LINE=$(grep -o "<node[^>]*content-desc=\"[^\"]*$LABEL[^\"]*\"[^>]*>" ui.xml 2>/dev/null | head -1)
-  fi
-  if [ -z "$LINE" ]; then
+  BOX=$(awk -v label="$LABEL" -v H="$H" '
+    {
+      line = $0
+      while (match(line, /<node[^>]*>/)) {
+        node = substr(line, RSTART, RLENGTH)
+        line = substr(line, RSTART + RLENGTH)
+        if (node !~ ("text=\"[^\"]*" label) && node !~ ("content-desc=\"[^\"]*" label)) continue
+        if (!match(node, /bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"/)) continue
+        b = substr(node, RSTART + 8, RLENGTH - 9)
+        gsub(/[][,]/, " ", b)
+        split(b, c, " ")
+        x1 = c[1] + 0; y1 = c[2] + 0; x2 = c[3] + 0; y2 = c[4] + 0
+        if (y2 > H - 40) continue
+        area = (x2 - x1) * (y2 - y1)
+        if (area > best) { best = area; bx = int((x1 + x2) / 2); by = int((y1 + y2) / 2) }
+      }
+    }
+    END { if (best > 0) print bx, by }
+  ' ui.xml)
+  if [ -z "$BOX" ]; then
     say "TAP_LABEL=$LABEL NOT_FOUND"
     return 1
   fi
-  BOX=$(echo "$LINE" | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
-  if [ -z "$BOX" ]; then
-    say "TAP_LABEL=$LABEL NO_BOUNDS"
-    return 1
-  fi
-  set -- $BOX
-  X=$((($1 + $3) / 2))
-  Y=$((($2 + $4) / 2))
-  say "TAP_LABEL=$LABEL AT=${X}x${Y}"
-  adb shell input tap "$X" "$Y"
+  say "TAP_LABEL=$LABEL AT=$BOX"
+  adb shell input tap $BOX
   return 0
 }
 
