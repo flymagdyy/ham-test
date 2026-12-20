@@ -74,9 +74,8 @@ jobs:
             adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -5
 
             # native playback straight through the service, the same call the web layer makes
-            adb shell am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService \
-              -a com.flymagdyy.ham.v14PLAY \
-              --es data '{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"عمر بن الخطاب"}'
+            DATA='{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"omar"}'
+            adb shell am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data "$DATA"
             sleep 15
 
             echo "----- media session -----"
