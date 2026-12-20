@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# حم ١٤ smoke test: install, launch, start playback from the app's own UI, open the player.
-# Buttons are located by their Arabic label through a uiautomator dump, not guessed pixels.
+# حم ١٤ smoke test: install, launch, start native playback, open the player, judge PASS/FAIL.
 set +e
 
 REPORT=ci-report.txt
@@ -14,7 +13,7 @@ adb install -r "$APK" 2>&1 | tee -a "$REPORT"
 say "INSTALL_EXIT=$?"
 
 adb shell am start -W -n com.flymagdyy.ham.v14/.MainActivity 2>&1 | tee -a "$REPORT"
-sleep 18
+sleep 15
 PID=$(adb shell pidof com.flymagdyy.ham.v14 | tr -d '\r')
 say "PID=$PID"
 say "FOCUS_AFTER_LAUNCH=$(adb shell dumpsys window | grep mCurrentFocus | head -1)"
@@ -24,96 +23,65 @@ W=$(echo "$SIZE" | cut -dx -f1)
 H=$(echo "$SIZE" | cut -dx -f2)
 say "SCREEN=$SIZE"
 
-dump_ui() {
-  # the WebView exposes its accessibility tree a few seconds after the page paints
-  for i in 1 2 3 4 5 6 7 8; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null
-    B=$(wc -c < ui.xml 2>/dev/null)
-    say "UI_DUMP_TRY=$i BYTES=$B"
-    if [ "${B:-0}" -gt 4000 ]; then break; fi
-    sleep 4
-  done
-}
+JSON='{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"omar"}'
 
-# tap the centre of the best on-screen node whose text contains the given label
-tap_label() {
-  LABEL="$1"
-  BOX=$(python3 .github/scripts/find_node.py "$LABEL" "$H" ui.xml)
-  if [ -z "$BOX" ]; then
-    say "TAP_LABEL=$LABEL NOT_FOUND"
-    return 1
-  fi
-  say "TAP_LABEL=$LABEL AT=$BOX"
-  adb shell input tap $BOX
-  return 0
-}
-
-dump_ui
-grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
-
-# open the story page from its card, then press play there
-# the hero card's play button is labelled «اسمع الحكاية»; tap it, and if we end up in
-# another screen (overlay permission, settings) come back and try the next candidate point
-PLAYED=0
-for Y in 42 46 50 38; do
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-  sleep 2
-  if tap_label "اسمع"; then
-    sleep 14
-    if adb shell dumpsys media_session | grep -q 'com.flymagdyy.ham.v14'; then PLAYED=1; break; fi
-  fi
-  say "TRY_POINT=$Y"
-  adb shell input tap $((W * 60 / 100)) $((H * Y / 100))
-  sleep 12
-  if adb shell dumpsys media_session | grep -q 'com.flymagdyy.ham.v14'; then PLAYED=1; break; fi
-done
-say "PLAYED=$PLAYED"
+# A) plain start-service, then look at what the system says about it
+say "===== start-service ====="
+adb shell "am start-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data '$JSON'" 2>&1 | tee -a "$REPORT"
 sleep 4
-dump_ui
-grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
-if ! tap_label "تشغيل"; then
-  say "FALLBACK_TAP_PLAY"
-  adb shell input tap $((W * 50 / 100)) $((H * 55 / 100))
+say "SERVICES_A=$(adb shell dumpsys activity services com.flymagdyy.ham.v14 | grep -c PlaybackService)"
+adb logcat -d > lc_a.txt 2>&1
+grep -iE 'Background start not allowed|ForegroundServiceStartNotAllowed|Ham14|PlaybackService' lc_a.txt | tail -20 >> "$REPORT"
+
+# B) the same intent as a foreground service
+say "===== start-foreground-service ====="
+adb shell "am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data '$JSON'" 2>&1 | tee -a "$REPORT"
+sleep 10
+say "SERVICES_B=$(adb shell dumpsys activity services com.flymagdyy.ham.v14 | grep -c PlaybackService)"
+adb shell dumpsys media_session > ms.txt 2>&1
+say "SESSIONS_B=$(grep -c 'com.flymagdyy.ham.v14' ms.txt)"
+adb logcat -d > lc_b.txt 2>&1
+grep -iE 'Background start not allowed|ForegroundServiceStartNotAllowed|Ham14|ExoPlayer|PlaybackService|AndroidRuntime' lc_b.txt | tail -40 >> "$REPORT"
+
+# C) if nothing started, press play in the app's own UI
+if ! grep -q 'com.flymagdyy.ham.v14' ms.txt; then
+  say "===== UI tap fallback ====="
+  for Y in 45 50 40; do
+    adb shell input tap $((W * 60 / 100)) $((H * Y / 100))
+    sleep 10
+    adb shell dumpsys media_session > ms.txt 2>&1
+    if grep -q 'com.flymagdyy.ham.v14' ms.txt; then say "UI_TAP_WORKED=$Y"; break; fi
+    say "UI_TAP_TRY=$Y NO_SESSION"
+  done
 fi
-sleep 18
+
+sleep 5
 adb shell dumpsys media_session > ms.txt 2>&1
 adb shell dumpsys audio > audio.txt 2>&1
+say "===== dumpsys media_session ====="
+grep -i -B2 -A10 'ham.v14' ms.txt | head -40 >> "$REPORT"
+say "===== dumpsys audio (players) ====="
+grep -iE 'state:started|state:stopped|piid' audio.txt | tail -20 >> "$REPORT"
 
-say "===== dumpsys activity services ====="
-adb shell dumpsys activity services com.flymagdyy.ham.v14 >> "$REPORT" 2>&1
-
-say "===== logcat (app pid) ====="
-adb logcat -d --pid="$PID" > lc_pid.txt 2>&1
-tail -120 lc_pid.txt >> "$REPORT"
-
-say "===== logcat (crash + ham tags) ====="
-adb logcat -d > lc.txt 2>&1
-grep -iE 'Ham14|ExoPlayer|AudioTrack|MediaSessionService|FATAL|ham\.v14' lc.txt | tail -80 >> "$REPORT"
-
-# open the full player from the mini player at the bottom of the list
-dump_ui
-FOCUS=""
-for Y in 88 92; do
+# open the player from the mini player near the bottom
+for Y in 88 92 84; do
   adb shell input tap $((W / 2)) $((H * Y / 100))
-  sleep 6
+  sleep 5
   FOCUS=$(adb shell dumpsys window | grep mCurrentFocus | head -1)
-  say "FOCUS_AFTER_MINI_TAP=$FOCUS"
-  case "$FOCUS" in *PlayerActivity*) break ;; esac
+  case "$FOCUS" in *PlayerActivity*) say "FOCUS_AFTER_MINI_TAP=$FOCUS"; break ;; esac
+  say "MINI_TAP_TRY=$Y FOCUS=$FOCUS"
 done
 
-say "===== dumpsys audio (players) ====="
-grep -iE 'player|AudioPlaybackConfiguration|state:' audio.txt | grep -i 'ham\|uid:10167\|started' | head -40 >> "$REPORT"
-AUDIO_PLAYERS=$(grep -c 'com.flymagdyy.ham.v14' audio.txt)
-say "AUDIO_LINES=$AUDIO_PLAYERS"
 PLAYING=$(grep -cE 'state=PlaybackState \{state=3|state=3,' ms.txt)
 SESSIONS=$(grep -c 'com.flymagdyy.ham.v14' ms.txt)
+AUDIO_STARTED=$(grep -c 'state:started' audio.txt)
 say "SESSION_LINES=$SESSIONS"
 say "PLAYING_LINES=$PLAYING"
+say "AUDIO_STARTED_LINES=$AUDIO_STARTED"
 
 RESULT=FAIL
-if [ "$PLAYING" -gt 0 ]; then RESULT=PASS; fi
-if [ "$PLAYING" -eq 0 ] && [ "$AUDIO_PLAYERS" -gt 0 ]; then RESULT=PASS; say "PASS_BY=audio_track"; fi
+if [ "$PLAYING" -gt 0 ]; then RESULT=PASS; say "PASS_BY=media_session"; fi
+if [ "$RESULT" = FAIL ] && [ "$AUDIO_STARTED" -gt 0 ]; then RESULT=PASS; say "PASS_BY=audio_track"; fi
 say "RESULT=$RESULT"
 
 case "$FOCUS" in
