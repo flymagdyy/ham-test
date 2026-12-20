@@ -53,11 +53,23 @@ dump_ui
 grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
 
 # open the story page from its card, then press play there
-if ! tap_label "عمر"; then
-  say "FALLBACK_TAP_CARD"
-  adb shell input tap $((W / 2)) $((H * 30 / 100))
-fi
-sleep 12
+# the hero card's play button is labelled «اسمع الحكاية»; tap it, and if we end up in
+# another screen (overlay permission, settings) come back and try the next candidate point
+PLAYED=0
+for Y in 42 46 50 38; do
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 2
+  if tap_label "اسمع"; then
+    sleep 14
+    if adb shell dumpsys media_session | grep -q 'com.flymagdyy.ham.v14'; then PLAYED=1; break; fi
+  fi
+  say "TRY_POINT=$Y"
+  adb shell input tap $((W * 60 / 100)) $((H * Y / 100))
+  sleep 12
+  if adb shell dumpsys media_session | grep -q 'com.flymagdyy.ham.v14'; then PLAYED=1; break; fi
+done
+say "PLAYED=$PLAYED"
+sleep 4
 dump_ui
 grep -o 'text="[^"]*"' ui.xml 2>/dev/null | sort -u | head -25 >> "$REPORT"
 if ! tap_label "تشغيل"; then
