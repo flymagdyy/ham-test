@@ -30,8 +30,14 @@ say "===== start-service ====="
 adb shell "am start-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data '$JSON'" 2>&1 | tee -a "$REPORT"
 sleep 4
 say "SERVICES_A=$(adb shell dumpsys activity services com.flymagdyy.ham.v14 | grep -c PlaybackService)"
-adb logcat -d > lc_a.txt 2>&1
-grep -iE 'Background start not allowed|ForegroundServiceStartNotAllowed|Ham14|PlaybackService' lc_a.txt | tail -20 >> "$REPORT"
+say "----- service record (A) -----"
+adb shell dumpsys activity services com.flymagdyy.ham.v14 | grep -A12 PlaybackService | head -40 >> "$REPORT"
+say "----- app log after start-service -----"
+adb logcat -d --pid="$PID" > lc_a.txt 2>&1
+tail -60 lc_a.txt >> "$REPORT"
+say "----- crash / exception lines -----"
+adb logcat -d > lcall.txt 2>&1
+grep -iE 'FATAL|Exception|IllegalState|SimpleCache|Caused by|Background start not allowed' lcall.txt | tail -40 >> "$REPORT"
 
 # B) the same intent as a foreground service
 say "===== start-foreground-service ====="
