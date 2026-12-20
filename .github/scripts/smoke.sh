@@ -2,11 +2,12 @@
 # حم ١٤ smoke test: install, launch, start native playback, open the player, judge PASS/FAIL.
 set +e
 
-REPORT=ci-report.txt
+REPORT=ci-report-$LABEL.txt
 : > "$REPORT"
 say() { echo "$@" | tee -a "$REPORT"; }
 
-APK=work/app/build/outputs/apk/debug/app-debug.apk
+APK=${1:-work/app/build/outputs/apk/debug/app-debug.apk}
+LABEL=${2:-cache}
 adb shell svc power stayon true >/dev/null 2>&1
 
 adb install -r "$APK" 2>&1 | tee -a "$REPORT"
