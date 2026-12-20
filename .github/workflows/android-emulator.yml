@@ -78,12 +78,17 @@ jobs:
             H=$(echo "$SIZE" | cut -dx -f2)
             echo "size=$SIZE w=$W h=$H"
 
-            # press the featured story's play button on the home page
+            # start playback the same way the web layer does: the service's PLAY intent
+            DATA='{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"omar"}'
+            adb shell am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService -a com.flymagdyy.ham.v14PLAY --es data "'$DATA'"
+            sleep 8
+            # and also press the featured story's play button on the home page
             adb shell input tap $((W*65/100)) $((H*48/100))
-            sleep 20
+            sleep 18
             adb shell dumpsys media_session > /tmp/ms.txt
             adb logcat -d -t 600 > /tmp/lc.txt
             MS=$(grep -c 'state=3' /tmp/ms.txt)
+            echo "session_lines=$(grep -c 'com.flymagdyy.ham.v14' /tmp/ms.txt)"
             if [ "$MS" -eq 0 ]; then
               adb shell input tap $((W/2)) $((H*40/100))
               sleep 20
