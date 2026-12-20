@@ -1,6 +1,6 @@
 {
   "_note": "لإضافة حلقة جديدة: ضيف مدخل في القايمة وارفع version. لو بدّلت ملف موجود (صوت أو غلاف) ارفع version كمان — الأبليكيشن بيقارن حجم الملف على الموقع بالملف المحفوظ وينزّله لو اتغيّر.",
-  "version": 9,
+  "version": 10,
   "stories": [
     {
       "id": "ibnmasud",
@@ -10,7 +10,8 @@
       "cover": "https://flymagdyy.github.io/ham/media/ibnmasud/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham/media/ibnmasud/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/ibnmasud/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham/data/stories/ibnmasud.json"
+      "story": "https://flymagdyy.github.io/ham/data/stories/ibnmasud.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/ibnmasud/narration.mp3"
     },
     {
       "id": "khadija",
@@ -21,7 +22,8 @@
       "cover": "https://flymagdyy.github.io/ham/media/khadija/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham/media/khadija/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/khadija/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham/data/stories/khadija.json"
+      "story": "https://flymagdyy.github.io/ham/data/stories/khadija.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/khadija/narration.mp3"
     },
     {
       "id": "anas",
@@ -31,7 +33,8 @@
       "cover": "https://flymagdyy.github.io/ham/media/anas/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham/media/anas/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham/media/anas/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham/data/stories/anas.json"
+      "story": "https://flymagdyy.github.io/ham/data/stories/anas.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/anas/narration.mp3"
     },
     {
       "id": "abudardaa",
@@ -41,7 +44,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/abudardaa/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/abudardaa/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/abudardaa/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/abudardaa/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/abudardaa/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/abudardaa/narration.mp3"
     },
     {
       "id": "saidbinzayd",
@@ -51,7 +55,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/saidbinzayd/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/saidbinzayd/narration.mp3"
     },
     {
       "id": "khabab",
@@ -61,7 +66,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/khabab/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/khabab/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/khabab/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/khabab/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/khabab/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/khabab/narration.mp3"
     },
     {
       "id": "ibnabbas",
@@ -71,7 +77,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/ibnabbas/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/ibnabbas/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/ibnabbas/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/ibnabbas/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/ibnabbas/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/ibnabbas/narration.mp3"
     },
     {
       "id": "usamabinzaid",
@@ -81,7 +88,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/usamabinzaid/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/usamabinzaid/narration.mp3"
     },
     {
       "id": "asmabintabubakr",
@@ -92,7 +100,8 @@
       "cover": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/cover.jpg",
       "coverTall": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/cover-tall.jpg",
       "audio": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/narration.mp3",
-      "story": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/story.json"
+      "story": "https://flymagdyy.github.io/ham-test/media/asmabintabubakr/story.json",
+      "audioLite": "https://flymagdyy.github.io/ham-test/lite/asmabintabubakr/narration.mp3"
     }
   ]
 }
