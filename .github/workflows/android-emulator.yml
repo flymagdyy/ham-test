@@ -1,0 +1,101 @@
+name: android-emulator
+
+# Builds حم ١٤ from the source tarball attached to the release, boots an emulator,
+# installs the app, launches it and checks that native playback really starts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Fetch source
+        run: |
+          curl -sSL -o src.tar.gz https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-source-ci.tar.gz
+          mkdir -p work && tar -xzf src.tar.gz -C work
+          ls work
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: SDK packages
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > work/local.properties
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        working-directory: work
+        run: |
+          # CI has no signing key: build the debug variant and drop the release signing block
+          sed -i '/signingConfigs {/,/^    }/d' app/build.gradle
+          sed -i '/signingConfig signingConfigs.release/d' app/build.gradle
+          gradle --no-daemon assembleDebug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Boot emulator, install and play
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            adb install -r work/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n com.flymagdyy.ham.v14/.MainActivity
+            sleep 12
+            adb shell pidof com.flymagdyy.ham.v14
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -5
+
+            # native playback straight through the service, the same call the web layer makes
+            adb shell am start-foreground-service -n com.flymagdyy.ham.v14/.PlaybackService \
+              -a com.flymagdyy.ham.v14PLAY \
+              --es data '{"id":"omar","url":"https://flymagdyy.github.io/ham-test/audio14/omar.webm","fallback":"https://flymagdyy.github.io/ham/media/omar/narration.mp3","title":"عمر بن الخطاب"}'
+            sleep 15
+
+            echo "----- media session -----"
+            adb shell dumpsys media_session > /tmp/ms.txt
+            grep -i -A12 'ham' /tmp/ms.txt | head -60
+            echo "----- logcat -----"
+            adb logcat -d -s Ham14:* ExoPlayerImpl:* MediaSessionService:* | tail -60
+
+            # the player screen: tap the mini player at the bottom of the list
+            SIZE=$(adb shell wm size | awk -F' ' '{print $3}')
+            W=${SIZE%x*}; H=${SIZE#*x}
+            adb shell input tap $((W/2)) $((H*95/100))
+            sleep 6
+            adb shell dumpsys window | grep mCurrentFocus | head -3
+
+            # hard checks: the app runs and the session is playing
+            adb shell pidof com.flymagdyy.ham.v14
+            if grep -qE 'state=PlaybackState \{state=3|state=3,' /tmp/ms.txt; then
+              echo "PLAYBACK_PLAYING=yes"
+            else
+              echo "PLAYBACK_PLAYING=no"
+              exit 1
+            fi
+            if adb shell dumpsys window | grep mCurrentFocus | grep -q PlayerActivity; then
+              echo "PLAYER_SCREEN=yes"
+            else
+              echo "PLAYER_SCREEN=no"
+            fi
