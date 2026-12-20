@@ -1,6 +1,6 @@
 {
- "versionCode": 8,
- "versionName": "14.7",
- "apk": "https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-1.6.apk",
- "notes": "نسخة حم ١٤ التجريبية — إصلاح إشعار التشغيل (كان أندرويد بيقفل التطبيق لما التشغيل يتأخر)"
+ "versionCode": 9,
+ "versionName": "14.8",
+ "apk": "https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-1.7.apk",
+ "notes": "نسخة حم ١٤ التجريبية — إصلاح إشعار التشغيل + تتبّع وصول بيانات الحكاية"
 }
