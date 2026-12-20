@@ -1,6 +1,6 @@
 {
- "versionCode": 7,
- "versionName": "14.6",
- "apk": "https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-1.5.apk",
- "notes": "نسخة حم ١٤ التجريبية — المشغل العائم وجودة الصوت على الصفحة الرئيسية"
+ "versionCode": 8,
+ "versionName": "14.7",
+ "apk": "https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-1.6.apk",
+ "notes": "نسخة حم ١٤ التجريبية — إصلاح إشعار التشغيل (كان أندرويد بيقفل التطبيق لما التشغيل يتأخر)"
 }
