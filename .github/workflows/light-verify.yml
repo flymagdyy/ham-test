@@ -8,6 +8,9 @@ name: light-build-verify
 # Triggered by hand only. Does not touch the android-emulator workflow.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/light-verify.yml'
     inputs:
       apk_url:
         description: APK to install
@@ -77,19 +80,7 @@ jobs:
             echo "raw: $RAW"
             DEVID=$(echo "$RAW" | grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' | head -1)
             echo "device id: $DEVID"
-            KEY=$(DEVID="$DEVID" python3 -c "
-import os, hmac, hashlib, base64, time
-dev_id = os.environ.get('DEVID','').strip()
-secret = b'zT9BiKKHD97O_F-CGW2X_Ye5u_oNE9Gmlrv2Q8NR1UU73F-n'
-epoch = 1767225600
-if not dev_id:
-    print(''); raise SystemExit
-dev = hashlib.sha256(('ham-dev-1|' + dev_id).encode()).digest()[:3]
-exp_min = int((time.time() + 30*86400 - epoch)//60) & 0xFFFFFFFF
-payload = bytes([1]) + exp_min.to_bytes(4,'big') + (1).to_bytes(2,'big') + dev
-tag = hmac.new(secret, payload, hashlib.sha256).digest()[:5]
-print(base64.b32encode(payload + tag).decode().rstrip('='))
-")
+            KEY=$(DEVID="$DEVID" python3 -c "import os,hmac,hashlib,base64,time;d=os.environ.get('DEVID','').strip();s=b'zT9BiKKHD97O_F-CGW2X_Ye5u_oNE9Gmlrv2Q8NR1UU73F-n';e=1767225600;dev=hashlib.sha256(('ham-dev-1|'+d).encode()).digest()[:3] if d else b'';x=int((time.time()+30*86400-e)//60)&0xFFFFFFFF;p=bytes([1])+x.to_bytes(4,'big')+(1).to_bytes(2,'big')+dev;print(base64.b32encode(p+hmac.new(s,p,hashlib.sha256).digest()[:5]).decode().rstrip('=') if d else '')")
             echo "key length: ${#KEY}"
             echo "$KEY" > /tmp/key.txt
 
