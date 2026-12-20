@@ -19,9 +19,7 @@ jobs:
         run: |
           curl -sSL -o src.tar.gz https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-source-ci.tar.gz
           mkdir -p work && tar -xzf src.tar.gz -C work
-          curl -sSL -o src_nc.tar.gz https://github.com/flymagdyy/ham-test/releases/download/v14-v1.0/ham14-source-nocache.tar.gz
-          mkdir -p work_nc && tar -xzf src_nc.tar.gz -C work_nc
-          ls work work_nc
+          ls work
 
       - name: JDK 17
         uses: actions/setup-java@v4
@@ -40,7 +38,6 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
           echo "sdk.dir=$ANDROID_SDK_ROOT" > work/local.properties
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > work_nc/local.properties
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -50,12 +47,10 @@ jobs:
       - name: Build both APKs
         run: |
           # CI has no signing key: build the debug variant and drop the release signing block
-          for D in work work_nc; do
-            ( cd "$D"
-              sed -i '/signingConfigs {/,/^    }/d' app/build.gradle
-              sed -i '/signingConfig signingConfigs.release/d' app/build.gradle
-              gradle --no-daemon assembleDebug )
-          done
+          cd work
+          sed -i '/signingConfigs {/,/^    }/d' app/build.gradle
+          sed -i '/signingConfig signingConfigs.release/d' app/build.gradle
+          gradle --no-daemon assembleDebug
 
       - name: Enable KVM
         run: |
@@ -73,12 +68,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash .github/scripts/smoke.sh work/app/build/outputs/apk/debug/app-debug.apk cache || true
-            bash .github/scripts/smoke.sh work_nc/app/build/outputs/apk/debug/app-debug.apk nocache || true
 
       - name: Publish CI report
         if: always()
         run: |
-          for F in ci-report-cache.txt ci-report-nocache.txt; do
+          for F in ci-report-cache.txt; do
             echo "===== $F ====="
             cat "$F" || echo "no $F"
             {
@@ -88,4 +82,4 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
-          grep -q '^RESULT=PASS' ci-report-cache.txt ci-report-nocache.txt || { echo "BOTH VARIANTS FAILED"; exit 1; }
+          grep -q '^RESULT=PASS' ci-report-cache.txt || { echo "SMOKE FAILED"; exit 1; }
