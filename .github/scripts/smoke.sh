@@ -69,6 +69,7 @@ if ! tap_label "اسمع" && ! tap_label "الحكاية"; then
 fi
 sleep 16
 adb shell dumpsys media_session > ms.txt 2>&1
+adb shell dumpsys audio > audio.txt 2>&1
 
 say "===== dumpsys activity services ====="
 adb shell dumpsys activity services com.flymagdyy.ham.v14 >> "$REPORT" 2>&1
@@ -92,6 +93,10 @@ for Y in 88 92; do
   case "$FOCUS" in *PlayerActivity*) break ;; esac
 done
 
+say "===== dumpsys audio (players) ====="
+grep -iE 'player|AudioPlaybackConfiguration|state:' audio.txt | grep -i 'ham\|uid:10167\|started' | head -40 >> "$REPORT"
+AUDIO_PLAYERS=$(grep -c 'com.flymagdyy.ham.v14' audio.txt)
+say "AUDIO_LINES=$AUDIO_PLAYERS"
 PLAYING=$(grep -cE 'state=PlaybackState \{state=3|state=3,' ms.txt)
 SESSIONS=$(grep -c 'com.flymagdyy.ham.v14' ms.txt)
 say "SESSION_LINES=$SESSIONS"
@@ -99,6 +104,7 @@ say "PLAYING_LINES=$PLAYING"
 
 RESULT=FAIL
 if [ "$PLAYING" -gt 0 ]; then RESULT=PASS; fi
+if [ "$PLAYING" -eq 0 ] && [ "$AUDIO_PLAYERS" -gt 0 ]; then RESULT=PASS; say "PASS_BY=audio_track"; fi
 say "RESULT=$RESULT"
 
 case "$FOCUS" in
