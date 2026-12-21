@@ -13,7 +13,7 @@ jobs:
       - name: Download the APK
         run: |
           set -euo pipefail
-          curl -sSL --fail --retry 3 -o ham-fly-1.0-arm64.apk "https://drive.usercontent.google.com/download?id=1NIZYA5DrowqI-TmmfZJG_jjdGS9fDlvj&export=download&confirm=t"
+          curl -sSL --fail --retry 3 -o ham-fly-1.0-arm64.apk "https://drive.usercontent.google.com/download?id=1OXDAmmtM8j9sklboakA85U18646oWFSn&export=download&confirm=t"
           ls -l ham-fly-1.0-arm64.apk
           sha256sum ham-fly-1.0-arm64.apk
           test "$(stat -c%s ham-fly-1.0-arm64.apk)" -gt 20000000
@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           gh release view ham-fly-v1.0 >/dev/null 2>&1 && gh release delete ham-fly-v1.0 --yes --cleanup-tag || true
           gh release create ham-fly-v1.0 ham-fly-1.0-arm64.apk \
-            --title "حم فلاي 1.0" \
-            --notes "حم فلاي — نسخة أندرويد (arm64)." \
+            --title "حم النسخة الحديثة 1.0" \
+            --notes "حم النسخة الحديثة — نسخة أندرويد (arm64)." \
             --repo "${{ github.repository }}"
           gh release view ham-fly-v1.0 --repo "${{ github.repository }}"
